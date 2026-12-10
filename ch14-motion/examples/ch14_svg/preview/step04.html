@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>進度環</title>
+<style>
+/* 基本設定 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4;
+  color: #2a241b;
+}
+
+.wrap { max-width: 520px; margin: 0 auto; padding: 28px 20px; text-align: center; }
+.status { font-size: 22px; font-weight: 700; }
+.btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px; border: 0; background: #2f5d50; color: #fff; cursor: pointer; }
+
+/* 步驟 2 */
+.track, .bar, .check { fill: none; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.track { stroke: #e9e2d6; }
+.bar { stroke: #2f5d50; }
+.check { stroke: #2f5d50; stroke-width: 9; }
+
+/* 步驟 3：stroke-dasharray / dashoffset */
+.check { stroke-dasharray: 70; stroke-dashoffset: 70; transition: stroke-dashoffset .5s ease-out .2s; }
+.check.is-done { stroke-dashoffset: 0; }
+
+/* 步驟 4 */
+.bar { stroke-dasharray: 314; stroke-dashoffset: 314; transform: rotate(-90deg); transform-origin: 50% 50%;
+       transition: stroke-dashoffset .6s ease-in-out; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>點餐進度</h1>
+  <svg class="ring" viewBox="0 0 120 120" width="200" height="200" aria-labelledby="ringLabel" role="img">
+    <title id="ringLabel">點餐進度</title>
+    <circle class="track" cx="60" cy="60" r="50" />
+    <circle class="bar" id="bar" cx="60" cy="60" r="50" />
+    <path class="check" id="check" d="M38 62 L54 77 L84 45" />
+  </svg>
+  <p class="status" id="status">0%</p>
+  <button class="btn" id="next" type="button">下一步</button>
+</main>
+<script>
+// 步驟 4：設定進度（0–100）
+const bar = document.querySelector('#bar');
+const statusText = document.querySelector('#status');
+const LEN = 2 * Math.PI * 50; // 圓周長
+function setProgress(p) {
+  bar.style.strokeDashoffset = LEN * (1 - p / 100);
+  statusText.textContent = p + '%';
+}
+</script>
+</body>
+</html>

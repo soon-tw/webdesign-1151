@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>畫一個圓</title>
+<style>
+/* 基本設定 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4;
+  color: #2a241b;
+}
+
+body { background: #1e2a3a; color: #f4efe4; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 60px 20px; }
+.btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px; border: 1.5px solid #f4efe4;
+       background: transparent; color: #f4efe4; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main class="wrap">
+  <h1>冬夜的宵夜攤</h1>
+  <p>外面下雪了，進來喝碗熱湯。</p>
+  <button class="btn" id="pause" type="button">暫停下雪</button>
+</main>
+<script>
+// 步驟 1：拿到畫筆
+const canvas = document.querySelector('#sky');
+const ctx = canvas.getContext('2d');
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+// 步驟 2：畫一片雪
+ctx.fillStyle = 'rgba(255, 255, 255, .9)';
+ctx.beginPath();
+ctx.arc(120, 80, 6, 0, Math.PI * 2);
+ctx.fill();
+</script>
+</body>
+</html>

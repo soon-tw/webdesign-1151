@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG 圖形</title>
+<style>
+/* 基本設定 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4;
+  color: #2a241b;
+}
+
+.wrap { max-width: 520px; margin: 0 auto; padding: 28px 20px; text-align: center; }
+.status { font-size: 22px; font-weight: 700; }
+.btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px; border: 0; background: #2f5d50; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>點餐進度</h1>
+  <svg class="ring" viewBox="0 0 120 120" width="200" height="200" aria-labelledby="ringLabel" role="img">
+    <title id="ringLabel">點餐進度</title>
+    <circle class="track" cx="60" cy="60" r="50" />
+    <circle class="bar" id="bar" cx="60" cy="60" r="50" />
+    <path class="check" id="check" d="M38 62 L54 77 L84 45" />
+  </svg>
+  <p class="status" id="status">0%</p>
+  <button class="btn" id="next" type="button">下一步</button>
+</main>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>尊重「減少動態」設定</title>
+<style>
+/* 基本設定 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4;
+  color: #2a241b;
+}
+
+.wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+h1 { margin: 0 0 6px; font-size: 30px; }
+.sub { margin: 0 0 16px; color: #6b6355; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+.card { background: #fff; border: 1.5px solid #ddd3c5; border-radius: 16px; padding: 16px 18px; }
+.card h2 { margin: 0 0 6px; font-size: 20px; }
+.card p { margin: 0 0 10px; color: #6b6355; font-size: 14px; line-height: 1.6; }
+.price { font-weight: 700; color: #2f5d50; }
+.btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px;
+       border: 1.5px solid #2f5d50; background: #fff; color: #2f5d50; cursor: pointer; }
+
+/* 步驟 2：按鈕的三種狀態 */
+.btn { transition: background-color .2s ease-out, color .2s ease-out, transform .1s ease-out; }
+.btn:hover { background: #2f5d50; color: #fff; }
+.btn:active { transform: scale(.96); }          /* 按下去縮一點：有「按到了」的感覺 */
+.btn:focus-visible { outline: 3px solid #e1a4c2; outline-offset: 3px; }
+
+/* 步驟 3：卡片浮起 */
+.card { transition: transform .25s ease-out, box-shadow .25s ease-out; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(42, 36, 27, .12); }
+
+/* 步驟 4：進場動畫 */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+.card { animation: fadeUp .45s ease-out both; animation-delay: calc(var(--i) * 60ms); }
+
+/* 步驟 5：骨架屏 */
+@keyframes shimmer { to { background-position: -200% 0; } }
+.grid.is-loading .card { animation: none; color: transparent; border-color: transparent;
+  background: linear-gradient(90deg, #e9e2d6 25%, #f6f1e8 50%, #e9e2d6 75%) 0 0 / 200% 100%;
+  animation: shimmer 1.2s linear infinite; }
+.grid.is-loading .card * { visibility: hidden; }
+
+/* 步驟 6：減少動態 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .card:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>晚班補給站</h1>
+  <p class="sub">下課之後、凌晨之前，這裡還有一鍋熱的。</p>
+  <button class="btn" type="button" id="reload">重新載入</button>
+  <section class="grid" id="grid">
+    <article class="card" style="--i:0">
+      <h2>炒飯</h2>
+      <p>蛋香、蔥花，下課最快的一碗</p>
+      <span class="price">60 元</span>
+    </article>
+    <article class="card" style="--i:1">
+      <h2>水餃</h2>
+      <p>十顆，韭菜豬肉</p>
+      <span class="price">80 元</span>
+    </article>
+    <article class="card" style="--i:2">
+      <h2>牛肉麵</h2>
+      <p>紅燒湯頭，麵可以加</p>
+      <span class="price">120 元</span>
+    </article>
+    <article class="card" style="--i:3">
+      <h2>鹹酥雞</h2>
+      <p>九層塔多一點</p>
+      <span class="price">70 元</span>
+    </article>
+    <article class="card" style="--i:4">
+      <h2>豆花</h2>
+      <p>花生、粉圓二選一</p>
+      <span class="price">40 元</span>
+    </article>
+    <article class="card" style="--i:5">
+      <h2>蘿蔔糕</h2>
+      <p>煎到兩面金黃</p>
+      <span class="price">35 元</span>
+    </article>
+  </section>
+</main>
+<script>
+// 步驟 5：模擬讀取資料
+const grid = document.querySelector('#grid');
+const reload = document.querySelector('#reload');
+
+reload.addEventListener('click', () => {
+  grid.classList.add('is-loading');
+  reload.disabled = true;
+  setTimeout(() => {
+    grid.classList.remove('is-loading'); // 拿掉 class，卡片的 fadeUp 會重新播放
+    reload.disabled = false;
+  }, 800);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>內容淡入</title>
+<style>
+/* 基本設定 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4;
+  color: #2a241b;
+}
+
+.wrap { max-width: 640px; margin: 0 auto; padding: 28px 20px; }
+.btn { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 1.5px solid #2f5d50;
+       background: #fff; color: #2f5d50; cursor: pointer; }
+.list { list-style: none; padding: 0; display: grid; gap: 12px; margin-top: 18px; }
+.item { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 14px; padding: 14px; }
+.avatar { flex: 0 0 48px; height: 48px; border-radius: 50%; background: #e1a4c2; }
+.item b { display: block; font-size: 17px; }
+.item p { margin: 4px 0 0; color: #6b6355; font-size: 14px; }
+
+/* 步驟 2：讀取中 */
+.list.is-loading .avatar,
+.list.is-loading b,
+.list.is-loading p { color: transparent; background: #e9e2d6; border-radius: 8px; }
+.list.is-loading b { width: 40%; }
+.list.is-loading p { width: 70%; }
+
+/* 步驟 3：流光 */
+@keyframes shimmer { to { background-position: -200% 0; } }
+.list.is-loading .avatar,
+.list.is-loading b,
+.list.is-loading p {
+  background: linear-gradient(90deg, #e9e2d6 25%, #f6f1e8 50%, #e9e2d6 75%) 0 0 / 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+/* 步驟 5：真內容淡入 */
+@keyframes fadeIn { from { opacity: 0; } }
+.list:not(.is-loading) .item div { animation: fadeIn .35s ease-out; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>今晚營業的店</h1>
+  <button class="btn" id="load" type="button">讀取店家</button>
+  <ul class="list" id="list" aria-busy="false">
+    <li class="item"><span class="avatar"></span><div><b>阿明炒飯</b><p>營業到 02:00．步行 3 分鐘</p></div></li>
+    <li class="item"><span class="avatar"></span><div><b>老張水餃</b><p>營業到 01:00．步行 5 分鐘</p></div></li>
+    <li class="item"><span class="avatar"></span><div><b>巷口豆花</b><p>營業到 00:30．步行 2 分鐘</p></div></li>
+  </ul>
+</main>
+<script>
+const list = document.querySelector('#list');
+const load = document.querySelector('#load');
+
+load.addEventListener('click', () => {
+  list.classList.add('is-loading');
+  load.disabled = true;
+  setTimeout(() => {
+    list.classList.remove('is-loading');
+    load.disabled = false;
+  }, 1500);
+});
+</script>
+</body>
+</html>

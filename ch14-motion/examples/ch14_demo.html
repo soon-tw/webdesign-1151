@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>課堂示範｜宵夜菜單加上動效</title><style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4; color: #2a241b; font-size: 15px;
+}
+header { padding: 16px 24px 14px; background: #2f5d50; color: #fff; }
+header h1 { margin: 0 0 4px; font-size: 24px; }
+header .sub { margin: 0; font-size: 14px; opacity: .92; }
+.hd-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.hd-actions button {
+  border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.12);
+  color: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 14px;
+}
+.hd-actions button:hover { background: rgba(255,255,255,.26); }
+
+.steps { padding: 12px 24px 14px; background: #fff; border-bottom: 1px solid #d8d0c5; }
+.steps__hd {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 10px; font-size: 13px; color: #6b6355;
+}
+.steps__hd b { color: #2a241b; }
+.steps__hd .pos { margin-left: auto; font-weight: 700; color: #2f5d50; }
+.steps__nav { display: flex; gap: 6px; }
+.steps__nav button {
+  border: 1px solid #cfc4b5; background: #fff; border-radius: 8px;
+  padding: 4px 10px; cursor: pointer; font-size: 13px;
+}
+.steps__nav button:disabled { opacity: .35; cursor: default; }
+.steps__list {
+  list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0,1fr));
+  gap: 8px; margin: 0; padding: 0;
+}
+.steps__list button {
+  width: 100%; height: 100%; display: flex; gap: 8px; text-align: left;
+  padding: 8px 10px; background: #faf7f0; border: 1px solid #e1d8cc;
+  border-radius: 10px; cursor: pointer; font-size: 13px; line-height: 1.35; color: inherit;
+}
+.steps__list button b {
+  flex: 0 0 20px; height: 20px; border-radius: 50%; background: #e1d8cc;
+  display: grid; place-items: center; font-size: 12px;
+}
+.steps__list button.active { background: #eef5f1; border-color: #2f5d50; }
+.steps__list button.active b { background: #2f5d50; color: #fff; }
+
+.how {
+  margin: 12px 0 0; padding: 10px 14px; background: #eef5f1;
+  border-left: 4px solid #2f5d50; border-radius: 0 10px 10px 0;
+}
+.how__hd { margin: 0 0 4px; font-weight: 700; color: #2f5d50; font-size: 14px; }
+.how__body { margin: 0; line-height: 1.65; }
+.steps__check { margin: 12px 0 0; font-size: 13px; color: #4a4238; line-height: 1.6; }
+.note { margin: 10px 0 0; font-size: 13px; color: #7a6f5e; }
+
+main { display: grid; grid-template-columns: 46% 54%; gap: 14px; padding: 14px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.tabs button {
+  border: 1px solid #d7cdbf; background: #fff; border-radius: 10px 10px 0 0;
+  padding: 7px 14px; cursor: pointer; font-size: 13px; color: #6b6355;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.tabs button.on { background: #2f5d50; border-color: #2f5d50; color: #fff; }
+.pane {
+  border: 1px solid #d7cdbf; border-radius: 0 12px 12px 12px;
+  background: #fff; overflow: hidden;
+}
+.pane pre {
+  margin: 0; padding: 14px; font-size: 13px; line-height: 1.5; white-space: pre-wrap;
+  font-family: "JetBrains Mono", ui-monospace, monospace; max-height: 620px; overflow: auto;
+}
+.pane .fname {
+  font-size: 12px; color: #8a7f6d; padding: 6px 14px; border-bottom: 1px solid #eee6da;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.preview-wrap { display: grid; gap: 8px; align-content: start; }
+iframe {
+  width: 100%; height: 620px; border: 1px solid #d7cdbf; border-radius: 14px; background: #fff;
+}
+.status { font-size: 13px; color: #625a50; }
+
+@media (max-width: 1100px) {
+  main { grid-template-columns: 1fr; }
+  iframe { height: 460px; }
+  .steps__list { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+</style></head><body>
+<header>
+  <h1>課堂示範｜宵夜菜單加上動效</h1>
+  <p class="sub">檢查點：按鈕有三種狀態回饋、卡片 hover 浮起、依序進場、重新載入時有骨架屏</p>
+  <div class="hd-actions">
+    <button id="copy">複製目前檔案</button>
+    <button id="reload">重新整理預覽</button>
+    <button id="open">開新視窗</button>
+  </div>
+</header>
+<section class="steps">
+  <p class="steps__hd">製作步驟（<b>點任一步</b>可切換檔案與右側畫面）
+    <span class="pos" id="pos">第 1 步／共 6 步</span>
+    <span class="steps__nav"><button id="prev">◀ 上一步</button><button id="next">下一步 ▶</button></span>
+  </p>
+  <ol class="steps__list" id="stepList"><li><button data-step="1"><b>1</b><span>起始畫面：靜態卡片</span></button></li><li><button data-step="2"><b>2</b><span>按鈕：hover、active、focus</span></button></li><li><button data-step="3"><b>3</b><span>卡片 hover 浮起</span></button></li><li><button data-step="4"><b>4</b><span>進場：一張接一張淡入</span></button></li><li><button data-step="5"><b>5</b><span>Loading：骨架屏再進場</span></button></li><li><button data-step="6"><b>6</b><span>尊重「減少動態」設定</span></button></li></ol>
+  <div class="how">
+    <p class="how__hd" id="howTitle"></p>
+    <p class="how__body" id="howBody"></p>
+  </div>
+  <p class="steps__check"><b>做完自己檢查：</b>transition 寫在平常狀態；只動 transform／opacity；有 prefers-reduced-motion。</p>
+  <p class="note"><b>操作方式：</b>左側三個分頁就是 CodePen 的 HTML／CSS／JS 三欄，複製貼上即可；要放進 Angular：HTML 進元件的 .html、CSS 進元件的 .css（或 styles.css）、JS 的邏輯改寫成元件方法（見簡報「搬進 Angular」）。<br>右側是本步程式<b>實際執行</b>的畫面：把滑鼠移上去、點按鈕、捲動，動效都是真的。</p>
+</section>
+<main>
+  <section>
+    <div class="tabs" id="tabs"></div>
+    <div class="pane"><div class="fname" id="fname"></div><pre id="code"></pre></div>
+    <div class="status" id="status"></div>
+  </section>
+  <section class="preview-wrap">
+    <iframe id="preview" title="本步執行結果"></iframe>
+    <div class="status">預覽路徑：<span id="ppath"></span></div>
+  </section>
+</main>
+<script id="data" type="application/json">[{"title": "起始畫面：靜態卡片", "desc": "先把要動的東西排好：標題、按鈕、六張卡片。這一步還沒有任何動效。", "files": [{"name": "HTML", "code": "<main class=\"wrap\">\n  <h1>晚班補給站<\/h1>\n  <p class=\"sub\">下課之後、凌晨之前，這裡還有一鍋熱的。<\/p>\n  <button class=\"btn\" type=\"button\">重新載入<\/button>\n  <section class=\"grid\">\n    <article class=\"card\">\n      <h2>炒飯<\/h2>\n      <p>蛋香、蔥花，下課最快的一碗<\/p>\n      <span class=\"price\">60 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>水餃<\/h2>\n      <p>十顆，韭菜豬肉<\/p>\n      <span class=\"price\">80 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>牛肉麵<\/h2>\n      <p>紅燒湯頭，麵可以加<\/p>\n      <span class=\"price\">120 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>鹹酥雞<\/h2>\n      <p>九層塔多一點<\/p>\n      <span class=\"price\">70 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>豆花<\/h2>\n      <p>花生、粉圓二選一<\/p>\n      <span class=\"price\">40 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>蘿蔔糕<\/h2>\n      <p>煎到兩面金黃<\/p>\n      <span class=\"price\">35 元<\/span>\n    <\/article>\n  <\/section>\n<\/main>\n"}, {"name": "CSS", "code": "/* 基本設定 */\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: \"PingFang TC\", \"Microsoft JhengHei\", \"Noto Sans TC\", sans-serif;\n  background: #f4efe4;\n  color: #2a241b;\n}\n\n.wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }\nh1 { margin: 0 0 6px; font-size: 30px; }\n.sub { margin: 0 0 16px; color: #6b6355; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }\n.card { background: #fff; border: 1.5px solid #ddd3c5; border-radius: 16px; padding: 16px 18px; }\n.card h2 { margin: 0 0 6px; font-size: 20px; }\n.card p { margin: 0 0 10px; color: #6b6355; font-size: 14px; line-height: 1.6; }\n.price { font-weight: 700; color: #2f5d50; }\n.btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px;\n       border: 1.5px solid #2f5d50; background: #fff; color: #2f5d50; cursor: pointer; }\n"}], "preview": "ch14_demo/preview/step01.html"}, {"title": "按鈕：hover、active、focus", "desc": "transition 寫在「平常的狀態」上，滑進滑出都有過程；按下縮一點，鍵盤 Tab 到時有外框。", "files": [{"name": "HTML", "code": "<main class=\"wrap\">\n  <h1>晚班補給站<\/h1>\n  <p class=\"sub\">下課之後、凌晨之前，這裡還有一鍋熱的。<\/p>\n  <button class=\"btn\" type=\"button\">重新載入<\/button>\n  <section class=\"grid\">\n    <article class=\"card\">\n      <h2>炒飯<\/h2>\n      <p>蛋香、蔥花，下課最快的一碗<\/p>\n      <span class=\"price\">60 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>水餃<\/h2>\n      <p>十顆，韭菜豬肉<\/p>\n      <span class=\"price\">80 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>牛肉麵<\/h2>\n      <p>紅燒湯頭，麵可以加<\/p>\n      <span class=\"price\">120 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>鹹酥雞<\/h2>\n      <p>九層塔多一點<\/p>\n      <span class=\"price\">70 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>豆花<\/h2>\n      <p>花生、粉圓二選一<\/p>\n      <span class=\"price\">40 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>蘿蔔糕<\/h2>\n      <p>煎到兩面金黃<\/p>\n      <span class=\"price\">35 元<\/span>\n    <\/article>\n  <\/section>\n<\/main>\n"}, {"name": "CSS", "code": "/* 基本設定 */\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: \"PingFang TC\", \"Microsoft JhengHei\", \"Noto Sans TC\", sans-serif;\n  background: #f4efe4;\n  color: #2a241b;\n}\n\n.wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }\nh1 { margin: 0 0 6px; font-size: 30px; }\n.sub { margin: 0 0 16px; color: #6b6355; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }\n.card { background: #fff; border: 1.5px solid #ddd3c5; border-radius: 16px; padding: 16px 18px; }\n.card h2 { margin: 0 0 6px; font-size: 20px; }\n.card p { margin: 0 0 10px; color: #6b6355; font-size: 14px; line-height: 1.6; }\n.price { font-weight: 700; color: #2f5d50; }\n.btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px;\n       border: 1.5px solid #2f5d50; background: #fff; color: #2f5d50; cursor: pointer; }\n\n/* 步驟 2：按鈕的三種狀態 */\n.btn { transition: background-color .2s ease-out, color .2s ease-out, transform .1s ease-out; }\n.btn:hover { background: #2f5d50; color: #fff; }\n.btn:active { transform: scale(.96); }          /* 按下去縮一點：有「按到了」的感覺 */\n.btn:focus-visible { outline: 3px solid #e1a4c2; outline-offset: 3px; }\n"}], "preview": "ch14_demo/preview/step02.html"}, {"title": "卡片 hover 浮起", "desc": "只動 transform 與 box-shadow：往上移 4px、影子變深，比改 margin 或 top 順很多。", "files": [{"name": "HTML", "code": "<main class=\"wrap\">\n  <h1>晚班補給站<\/h1>\n  <p class=\"sub\">下課之後、凌晨之前，這裡還有一鍋熱的。<\/p>\n  <button class=\"btn\" type=\"button\">重新載入<\/button>\n  <section class=\"grid\">\n    <article class=\"card\">\n      <h2>炒飯<\/h2>\n      <p>蛋香、蔥花，下課最快的一碗<\/p>\n      <span class=\"price\">60 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>水餃<\/h2>\n      <p>十顆，韭菜豬肉<\/p>\n      <span class=\"price\">80 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>牛肉麵<\/h2>\n      <p>紅燒湯頭，麵可以加<\/p>\n      <span class=\"price\">120 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>鹹酥雞<\/h2>\n      <p>九層塔多一點<\/p>\n      <span class=\"price\">70 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>豆花<\/h2>\n      <p>花生、粉圓二選一<\/p>\n      <span class=\"price\">40 元<\/span>\n    <\/article>\n    <article class=\"card\">\n      <h2>蘿蔔糕<\/h2>\n      <p>煎到兩面金黃<\/p>\n      <span class=\"price\">35 元<\/span>\n    <\/article>\n  <\/section>\n<\/main>\n"}, {"name": "CSS", "code": "/* 基本設定 */\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: \"PingFang TC\", \"Microsoft JhengHei\", \"Noto Sans TC\", sans-serif;\n  background: #f4efe4;\n  color: #2a241b;\n}\n\n.wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }\nh1 { margin: 0 0 6px; font-size: 30px; }\n.sub { margin: 0 0 16px; color: #6b6355; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }\n.card { background: #fff; border: 1.5px solid #ddd3c5; border-radius: 16px; padding: 16px 18px; }\n.card h2 { margin: 0 0 6px; font-size: 20px; }\n.card p { margin: 0 0 10px; color: #6b6355; font-size: 14px; line-height: 1.6; }\n.price { font-weight: 700; color: #2f5d50; }\n.btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px;\n       border: 1.5px solid #2f5d50; background: #fff; color: #2f5d50; cursor: pointer; }\n\n/* 步驟 2：按鈕的三種狀態 */\n.btn { transition: background-color .2s ease-out, color .2s ease-out, transform .1s ease-out; }\n.btn:hover { background: #2f5d50; color: #fff; }\n.btn:active { transform: scale(.96); }          /* 按下去縮一點：有「按到了」的感覺 */\n.btn:focus-visible { outline: 3px solid #e1a4c2; outline-offset: 3px; }\n\n/* 步驟 3：卡片浮起 */\n.card { transition: transform .25s ease-out, box-shadow .25s ease-out; }\n.card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(42, 36, 27, .12); }\n"}], "preview": "ch14_demo/preview/step03.html"}, {"title": "進場：一張接一張淡入", "desc": "@keyframes 定義「從透明、偏下方」到原位；每張卡片用 --i 錯開 60ms，就有依序出場的感覺。", "files": [{"name": "HTML", "code": "<main class=\"wrap\">\n  <h1>晚班補給站<\/h1>\n  <p class=\"sub\">下課之後、凌晨之前，這裡還有一鍋熱的。<\/p>\n  <button class=\"btn\" type=\"button\">重新載入<\/button>\n  <section class=\"grid\">\n    <article class=\"card\" style=\"--i:0\">\n      <h2>炒飯<\/h2>\n      <p>蛋香、蔥花，下課最快的一碗<\/p>\n      <span class=\"price\">60 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:1\">\n      <h2>水餃<\/h2>\n      <p>十顆，韭菜豬肉<\/p>\n      <span class=\"price\">80 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:2\">\n      <h2>牛肉麵<\/h2>\n      <p>紅燒湯頭，麵可以加<\/p>\n      <span class=\"price\">120 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:3\">\n      <h2>鹹酥雞<\/h2>\n      <p>九層塔多一點<\/p>\n      <span class=\"price\">70 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:4\">\n      <h2>豆花<\/h2>\n      <p>花生、粉圓二選一<\/p>\n      <span class=\"price\">40 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:5\">\n      <h2>蘿蔔糕<\/h2>\n      <p>煎到兩面金黃<\/p>\n      <span class=\"price\">35 元<\/span>\n    <\/article>\n  <\/section>\n<\/main>\n"}, {"name": "CSS", "code": "/* 基本設定 */\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: \"PingFang TC\", \"Microsoft JhengHei\", \"Noto Sans TC\", sans-serif;\n  background: #f4efe4;\n  color: #2a241b;\n}\n\n.wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }\nh1 { margin: 0 0 6px; font-size: 30px; }\n.sub { margin: 0 0 16px; color: #6b6355; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }\n.card { background: #fff; border: 1.5px solid #ddd3c5; border-radius: 16px; padding: 16px 18px; }\n.card h2 { margin: 0 0 6px; font-size: 20px; }\n.card p { margin: 0 0 10px; color: #6b6355; font-size: 14px; line-height: 1.6; }\n.price { font-weight: 700; color: #2f5d50; }\n.btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px;\n       border: 1.5px solid #2f5d50; background: #fff; color: #2f5d50; cursor: pointer; }\n\n/* 步驟 2：按鈕的三種狀態 */\n.btn { transition: background-color .2s ease-out, color .2s ease-out, transform .1s ease-out; }\n.btn:hover { background: #2f5d50; color: #fff; }\n.btn:active { transform: scale(.96); }          /* 按下去縮一點：有「按到了」的感覺 */\n.btn:focus-visible { outline: 3px solid #e1a4c2; outline-offset: 3px; }\n\n/* 步驟 3：卡片浮起 */\n.card { transition: transform .25s ease-out, box-shadow .25s ease-out; }\n.card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(42, 36, 27, .12); }\n\n/* 步驟 4：進場動畫 */\n@keyframes fadeUp {\n  from { opacity: 0; transform: translateY(16px); }\n  to   { opacity: 1; transform: none; }\n}\n.card { animation: fadeUp .45s ease-out both; animation-delay: calc(var(--i) * 60ms); }\n"}], "preview": "ch14_demo/preview/step04.html"}, {"title": "Loading：骨架屏再進場", "desc": "按「重新載入」：先顯示灰色骨架與流光 0.8 秒，再讓卡片重新進場（模擬等待 API）。", "files": [{"name": "HTML", "code": "<main class=\"wrap\">\n  <h1>晚班補給站<\/h1>\n  <p class=\"sub\">下課之後、凌晨之前，這裡還有一鍋熱的。<\/p>\n  <button class=\"btn\" type=\"button\" id=\"reload\">重新載入<\/button>\n  <section class=\"grid\" id=\"grid\">\n    <article class=\"card\" style=\"--i:0\">\n      <h2>炒飯<\/h2>\n      <p>蛋香、蔥花，下課最快的一碗<\/p>\n      <span class=\"price\">60 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:1\">\n      <h2>水餃<\/h2>\n      <p>十顆，韭菜豬肉<\/p>\n      <span class=\"price\">80 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:2\">\n      <h2>牛肉麵<\/h2>\n      <p>紅燒湯頭，麵可以加<\/p>\n      <span class=\"price\">120 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:3\">\n      <h2>鹹酥雞<\/h2>\n      <p>九層塔多一點<\/p>\n      <span class=\"price\">70 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:4\">\n      <h2>豆花<\/h2>\n      <p>花生、粉圓二選一<\/p>\n      <span class=\"price\">40 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:5\">\n      <h2>蘿蔔糕<\/h2>\n      <p>煎到兩面金黃<\/p>\n      <span class=\"price\">35 元<\/span>\n    <\/article>\n  <\/section>\n<\/main>\n"}, {"name": "CSS", "code": "/* 基本設定 */\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: \"PingFang TC\", \"Microsoft JhengHei\", \"Noto Sans TC\", sans-serif;\n  background: #f4efe4;\n  color: #2a241b;\n}\n\n.wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }\nh1 { margin: 0 0 6px; font-size: 30px; }\n.sub { margin: 0 0 16px; color: #6b6355; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }\n.card { background: #fff; border: 1.5px solid #ddd3c5; border-radius: 16px; padding: 16px 18px; }\n.card h2 { margin: 0 0 6px; font-size: 20px; }\n.card p { margin: 0 0 10px; color: #6b6355; font-size: 14px; line-height: 1.6; }\n.price { font-weight: 700; color: #2f5d50; }\n.btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px;\n       border: 1.5px solid #2f5d50; background: #fff; color: #2f5d50; cursor: pointer; }\n\n/* 步驟 2：按鈕的三種狀態 */\n.btn { transition: background-color .2s ease-out, color .2s ease-out, transform .1s ease-out; }\n.btn:hover { background: #2f5d50; color: #fff; }\n.btn:active { transform: scale(.96); }          /* 按下去縮一點：有「按到了」的感覺 */\n.btn:focus-visible { outline: 3px solid #e1a4c2; outline-offset: 3px; }\n\n/* 步驟 3：卡片浮起 */\n.card { transition: transform .25s ease-out, box-shadow .25s ease-out; }\n.card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(42, 36, 27, .12); }\n\n/* 步驟 4：進場動畫 */\n@keyframes fadeUp {\n  from { opacity: 0; transform: translateY(16px); }\n  to   { opacity: 1; transform: none; }\n}\n.card { animation: fadeUp .45s ease-out both; animation-delay: calc(var(--i) * 60ms); }\n\n/* 步驟 5：骨架屏 */\n@keyframes shimmer { to { background-position: -200% 0; } }\n.grid.is-loading .card { animation: none; color: transparent; border-color: transparent;\n  background: linear-gradient(90deg, #e9e2d6 25%, #f6f1e8 50%, #e9e2d6 75%) 0 0 / 200% 100%;\n  animation: shimmer 1.2s linear infinite; }\n.grid.is-loading .card * { visibility: hidden; }\n"}, {"name": "JS", "code": "// 步驟 5：模擬讀取資料\nconst grid = document.querySelector('#grid');\nconst reload = document.querySelector('#reload');\n\nreload.addEventListener('click', () => {\n  grid.classList.add('is-loading');\n  reload.disabled = true;\n  setTimeout(() => {\n    grid.classList.remove('is-loading'); // 拿掉 class，卡片的 fadeUp 會重新播放\n    reload.disabled = false;\n  }, 800);\n});\n"}], "preview": "ch14_demo/preview/step05.html"}, {"title": "尊重「減少動態」設定", "desc": "使用者在系統裡開了「減少動態」，就把位移與無限動畫關掉，只保留顏色變化。", "files": [{"name": "HTML", "code": "<main class=\"wrap\">\n  <h1>晚班補給站<\/h1>\n  <p class=\"sub\">下課之後、凌晨之前，這裡還有一鍋熱的。<\/p>\n  <button class=\"btn\" type=\"button\" id=\"reload\">重新載入<\/button>\n  <section class=\"grid\" id=\"grid\">\n    <article class=\"card\" style=\"--i:0\">\n      <h2>炒飯<\/h2>\n      <p>蛋香、蔥花，下課最快的一碗<\/p>\n      <span class=\"price\">60 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:1\">\n      <h2>水餃<\/h2>\n      <p>十顆，韭菜豬肉<\/p>\n      <span class=\"price\">80 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:2\">\n      <h2>牛肉麵<\/h2>\n      <p>紅燒湯頭，麵可以加<\/p>\n      <span class=\"price\">120 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:3\">\n      <h2>鹹酥雞<\/h2>\n      <p>九層塔多一點<\/p>\n      <span class=\"price\">70 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:4\">\n      <h2>豆花<\/h2>\n      <p>花生、粉圓二選一<\/p>\n      <span class=\"price\">40 元<\/span>\n    <\/article>\n    <article class=\"card\" style=\"--i:5\">\n      <h2>蘿蔔糕<\/h2>\n      <p>煎到兩面金黃<\/p>\n      <span class=\"price\">35 元<\/span>\n    <\/article>\n  <\/section>\n<\/main>\n"}, {"name": "CSS", "code": "/* 基本設定 */\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: \"PingFang TC\", \"Microsoft JhengHei\", \"Noto Sans TC\", sans-serif;\n  background: #f4efe4;\n  color: #2a241b;\n}\n\n.wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }\nh1 { margin: 0 0 6px; font-size: 30px; }\n.sub { margin: 0 0 16px; color: #6b6355; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }\n.card { background: #fff; border: 1.5px solid #ddd3c5; border-radius: 16px; padding: 16px 18px; }\n.card h2 { margin: 0 0 6px; font-size: 20px; }\n.card p { margin: 0 0 10px; color: #6b6355; font-size: 14px; line-height: 1.6; }\n.price { font-weight: 700; color: #2f5d50; }\n.btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px;\n       border: 1.5px solid #2f5d50; background: #fff; color: #2f5d50; cursor: pointer; }\n\n/* 步驟 2：按鈕的三種狀態 */\n.btn { transition: background-color .2s ease-out, color .2s ease-out, transform .1s ease-out; }\n.btn:hover { background: #2f5d50; color: #fff; }\n.btn:active { transform: scale(.96); }          /* 按下去縮一點：有「按到了」的感覺 */\n.btn:focus-visible { outline: 3px solid #e1a4c2; outline-offset: 3px; }\n\n/* 步驟 3：卡片浮起 */\n.card { transition: transform .25s ease-out, box-shadow .25s ease-out; }\n.card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(42, 36, 27, .12); }\n\n/* 步驟 4：進場動畫 */\n@keyframes fadeUp {\n  from { opacity: 0; transform: translateY(16px); }\n  to   { opacity: 1; transform: none; }\n}\n.card { animation: fadeUp .45s ease-out both; animation-delay: calc(var(--i) * 60ms); }\n\n/* 步驟 5：骨架屏 */\n@keyframes shimmer { to { background-position: -200% 0; } }\n.grid.is-loading .card { animation: none; color: transparent; border-color: transparent;\n  background: linear-gradient(90deg, #e9e2d6 25%, #f6f1e8 50%, #e9e2d6 75%) 0 0 / 200% 100%;\n  animation: shimmer 1.2s linear infinite; }\n.grid.is-loading .card * { visibility: hidden; }\n\n/* 步驟 6：減少動態 */\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation-duration: .01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: .01ms !important;\n  }\n  .card:hover { transform: none; }\n}\n"}, {"name": "JS", "code": "// 步驟 5：模擬讀取資料\nconst grid = document.querySelector('#grid');\nconst reload = document.querySelector('#reload');\n\nreload.addEventListener('click', () => {\n  grid.classList.add('is-loading');\n  reload.disabled = true;\n  setTimeout(() => {\n    grid.classList.remove('is-loading'); // 拿掉 class，卡片的 fadeUp 會重新播放\n    reload.disabled = false;\n  }, 800);\n});\n"}], "preview": "ch14_demo/preview/step06.html"}]</script>
+<script>
+const steps = JSON.parse(document.getElementById('data').textContent);
+let cur = 0, tab = 0;
+const $ = s => document.querySelector(s);
+
+function render() {
+  const st = steps[cur];
+  $('#pos').textContent = '第 ' + (cur + 1) + ' 步／共 ' + steps.length + ' 步';
+  $('#howTitle').textContent = st.title;
+  $('#howBody').textContent = st.desc;
+  $('#prev').disabled = cur === 0;
+  $('#next').disabled = cur === steps.length - 1;
+  document.querySelectorAll('#stepList button').forEach((b, i) => b.classList.toggle('active', i === cur));
+
+  if (tab >= st.files.length) tab = 0;
+  $('#tabs').innerHTML = st.files.map((f, i) =>
+    '<button data-tab="' + i + '" class="' + (i === tab ? 'on' : '') + '">' + f.name + '</button>').join('');
+  $('#tabs').querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => { tab = +b.dataset.tab; render(); });
+  });
+  $('#fname').textContent = st.files[tab].name;
+  $('#code').textContent = st.files[tab].code;
+
+  $('#preview').src = st.preview;
+  $('#ppath').textContent = st.preview;
+  $('#status').textContent = '';
+}
+
+document.querySelectorAll('#stepList button').forEach(b => {
+  b.addEventListener('click', () => { cur = +b.dataset.step - 1; tab = 0; render(); });
+});
+$('#prev').addEventListener('click', () => { if (cur > 0) { cur--; tab = 0; render(); } });
+$('#next').addEventListener('click', () => { if (cur < steps.length - 1) { cur++; tab = 0; render(); } });
+$('#reload').addEventListener('click', () => { const f = $('#preview'); f.src = f.src; });
+$('#open').addEventListener('click', () => { window.open(steps[cur].preview, '_blank', 'noopener'); });
+$('#copy').addEventListener('click', async () => {
+  const code = steps[cur].files[tab].code;
+  const name = steps[cur].files[tab].name;
+  // file:// 下沒有 navigator.clipboard，退回 execCommand
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(code);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (!ok) throw new Error('copy failed');
+    }
+    $('#status').textContent = '已複製 ' + name;
+  } catch (e) { $('#status').textContent = '複製失敗，請手動選取程式碼'; }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowLeft' && cur > 0) { cur--; tab = 0; render(); }
+  if (e.key === 'ArrowRight' && cur < steps.length - 1) { cur++; tab = 0; render(); }
+});
+render();
+</script>
+</body></html>

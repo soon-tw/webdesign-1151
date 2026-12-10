@@ -313,7 +313,7 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
    =========================================== */
 .reveal { opacity: 0; transform: translateY(28px);
   transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
-.slide.visible .reveal { opacity: 1; transform: translateY(0); }
+.slide.visible .reveal { opacity: 1; transform: none; }  /* none：避免 transform 讓 position:fixed 的對話框錯位 */
 .slide.visible .reveal:nth-child(1) { transition-delay: 0.08s; }
 .slide.visible .reveal:nth-child(2) { transition-delay: 0.16s; }
 .slide.visible .reveal:nth-child(3) { transition-delay: 0.24s; }
@@ -342,6 +342,29 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
 .nav-pair{align-items:center}
 .pagedot,.footer .pg-dup{display:none}
 @media print{.nav-pair{display:none}}
+/* ---- 講者模式（#presenter，只在講者自己的螢幕；字級以螢幕 px 計，不受 1920×1080 下限表約束） ---- */
+body.is-presenter{background:#1d1b18;color:#f2eedf}
+.is-presenter .progress,.is-presenter .nav-pair{display:none}
+.pv{position:fixed;inset:0;display:grid;grid-template-columns:62fr 38fr;grid-template-rows:auto 1fr;gap:12px 16px;padding:12px 16px 16px;
+  font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+.pv-bar{grid-column:1/-1;display:flex;align-items:baseline;gap:28px;font-size:20px}
+.pv-count{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pv-timer{font-size:32px;font-variant-numeric:tabular-nums;cursor:pointer;color:var(--lemon,#f3e3a1)}
+.pv-clock{font-size:24px;font-variant-numeric:tabular-nums;opacity:.7}
+.pv-cur{position:relative;min-height:0}
+.pv-cur .deck-viewport{position:absolute;inset:0;background:transparent}
+.pv-side{display:flex;flex-direction:column;gap:8px;min-height:0}
+.pv-label{font-size:16px;opacity:.6}
+.pv-next{position:relative;flex:none;aspect-ratio:16/9;overflow:hidden;background:#000}
+.pv-next *{animation:none!important;transition:none!important}
+.pv-end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;color:var(--ink-soft)}
+.pv-notes{flex:1;min-height:0;overflow:auto;font-size:24px;line-height:1.65;padding-right:8px}
+.pv-notes p,.pv-notes ul,.pv-notes blockquote{margin:0 0 .7em}
+.pv-notes ul{padding-left:1.2em}
+.pv-notes blockquote{font-size:20px;opacity:.75;border-left:3px solid rgba(242,238,223,.3);padding-left:12px}
+.pv-notes code{font-family:var(--f-code);font-size:.9em}
+.pv-notes .cue{color:var(--lemon,#f3e3a1)}
+.pv-empty{opacity:.5}
 .edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
 .edit-toggle {
   position: fixed; top: 16px; left: 16px; z-index: 10001;
@@ -858,6 +881,220 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--pink); o
 .showcase-outro .points { gap: 16px; }
 .showcase-outro .points li { font-size: 30px; line-height: 1.5; }
 
+/* ===========================================
+   CH12 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+
+/* ===========================================
+   CH13 additions
+   =========================================== */
+.bw{margin:0;border:1.5px solid var(--rule-medium);border-radius:18px;overflow:hidden;background:#fff}
+.bw__bar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(42,36,27,.06);border-bottom:1px solid var(--rule-soft);
+  font-family:var(--f-code);font-size:28px;color:var(--ink-soft);white-space:nowrap;overflow:hidden}
+.bw__bar::before{content:'';flex:0 0 52px;height:14px;background:radial-gradient(circle,#d6cbbb 6px,transparent 7px) 0 0/18px 14px repeat-x}
+.bw img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;object-position:top}
+.bw figcaption{padding:10px 18px;font-family:var(--f-sans);font-size:28px;color:var(--ink-soft);border-top:1px solid var(--rule-soft)}
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+
+/* ===========================================
+   CH14 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+.ux-grid .ux-two .shot img{max-height:300px}
+.ux-grid .shot-s .shot img{max-height:330px}
+
+/* ===========================================
+   CH15 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+.ux-grid .ux-two .shot img{max-height:320px}
+
+/* ===========================================
+   CH16 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+
+/* ===========================================
+   CH17 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+
+/* ===========================================
+   CH13A additions
+   =========================================== */
+.bw{margin:0;border:1.5px solid var(--rule-medium);border-radius:18px;overflow:hidden;background:#fff}
+.bw__bar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(42,36,27,.06);border-bottom:1px solid var(--rule-soft);
+  font-family:var(--f-code);font-size:28px;color:var(--ink-soft);white-space:nowrap;overflow:hidden}
+.bw__bar::before{content:'';flex:0 0 52px;height:14px;background:radial-gradient(circle,#d6cbbb 6px,transparent 7px) 0 0/18px 14px repeat-x}
+.bw img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;object-position:top}
+.bw figcaption{padding:10px 18px;font-family:var(--f-sans);font-size:28px;color:var(--ink-soft);border-top:1px solid var(--rule-soft)}
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+.ux-grid .shot--wide img{height:400px;object-fit:cover;object-position:top}
+
+/* ===========================================
+   UX additions
+   =========================================== */
+.ch5-grid.ux-grid{grid-template-rows:minmax(0,1fr)}
+.ch5-grid.ux-grid>.visual-area{min-height:0;align-self:stretch;align-content:start}
+.ux-grid .ch5-copy{align-content:start;min-height:0}
+@media print{.progress,.counter{display:none!important}}
+.ux-grid .mini-lead{font-size:42px;line-height:1.35}
+.ux-grid .lesson-points{gap:12px}
+.ux-grid .lesson-points li{font-size:36px;line-height:1.42}
+
+.panel{background:rgba(255,255,255,.62);border:1.5px solid var(--rule-soft);border-radius:22px;padding:20px 26px}
+.panel__hd{margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule-soft);
+  font-family:var(--f-display);font-size:36px;color:var(--ink-soft)}
+.panel p{margin:0 0 10px;font-family:var(--f-body);font-size:32px;line-height:1.45;color:var(--ink)}
+.panel p:last-child{margin-bottom:0}
+.panel b{font-weight:500}
+.panel ul{list-style:none;display:grid;gap:8px;margin:0;padding:0}
+.panel li{position:relative;padding-left:30px;font-family:var(--f-body);font-size:32px;line-height:1.4;color:var(--ink)}
+.panel li::before{content:'';position:absolute;left:0;top:.72em;width:16px;height:2px;background:var(--ink);opacity:.32}
+.panel code,.ux-tbl code,.lesson-points code,.ktbl code{font-family:var(--f-code);font-size:1em;background:rgba(42,36,27,.07);border-radius:6px;padding:0 6px}
+
+.ux-two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.ux-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.ux-three .panel{padding:18px 20px}
+.ux-three .panel li,.ux-three .panel p{font-size:31px}
+.ux-three .panel__hd{font-size:32px}
+
+.ktbl{display:grid;margin-top:4px}
+.ktbl__row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;padding:10px 0;border-bottom:1px dashed var(--rule-soft)}
+.ktbl__row:last-child{border-bottom:0}
+.ktbl__k{font-family:var(--f-sans);font-size:28px;line-height:1.4;color:var(--ink-soft)}
+.ktbl__v{font-family:var(--f-body);font-size:32px;line-height:1.4;color:var(--ink)}
+
+.ux-tbl{display:grid}
+.ux-tbl__row{display:grid;grid-template-columns:var(--cols);gap:22px;align-items:baseline;padding:11px 0;
+  border-bottom:1px dashed var(--rule-soft);font-family:var(--f-body);font-size:34px;line-height:1.38;color:var(--ink)}
+.ux-tbl__row:last-child{border-bottom:0}
+.ux-tbl__row>span:first-child{font-family:var(--f-sans);font-size:30px;color:var(--ink-soft)}
+.ux-tbl__row--head{border-bottom:1px solid var(--rule-medium);font-family:var(--f-sans);font-size:28px;color:var(--ink-soft)}
+.ux-tbl__row--head>span:first-child{font-size:28px}
+.ux-tbl--s .ux-tbl__row{font-size:32px;padding:9px 0}
+.ux-tbl--s .ux-tbl__row>span:first-child{font-size:29px}
+
+.ux-chk{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;margin:0;padding:0}
+.ux-chk li{position:relative;padding-left:48px;font-family:var(--f-body);font-size:34px;line-height:1.4;color:var(--ink)}
+.ux-chk li::before{content:"\e2e6";font-family:var(--f-icons);font-size:32px;line-height:1;position:absolute;left:0;top:4px;color:var(--ink-soft)}
+
+.ux-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px}
+.ux-step{display:grid;gap:8px;align-content:start;background:rgba(255,255,255,.62);border:1.5px solid var(--rule-soft);border-radius:20px;padding:18px 20px;font-family:var(--f-body);font-size:31px;line-height:1.38}
+.ux-step b{font-family:var(--f-sans);font-size:33px;font-weight:700}
+.ux-step__n{font-family:var(--f-display);font-style:italic;font-size:40px;color:var(--ink-soft)}
+
+.ux-cmp{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.ux-cmp__side{background:rgba(255,255,255,.55);border:1.5px solid var(--rule-soft);border-radius:22px;padding:16px 20px;display:grid;gap:12px;align-content:start}
+.ux-cmp__side--bad{border-color:rgba(225,164,194,.9)}
+.ux-cmp__side--good{border-color:rgba(160,172,40,.85)}
+.ux-cmp__hd{margin:0;font-family:var(--f-display);font-size:34px;color:var(--ink);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ux-tag{font-family:var(--f-sans);font-size:28px;border-radius:999px;padding:0 16px;color:var(--ink)}
+.ux-tag--bad{background:var(--pink)}.ux-tag--good{background:var(--lemon)}
+.ux-cmp ul{list-style:none;display:grid;gap:6px;margin:0;padding:0}
+.ux-cmp li{position:relative;padding-left:26px;font-family:var(--f-body);font-size:31px;line-height:1.38;color:var(--ink)}
+.ux-cmp li::before{content:'';position:absolute;left:0;top:.72em;width:14px;height:2px;background:var(--ink);opacity:.35}
+
+/* 示意畫面 mock：純 CSS 還原介面，字級仍守 28px 下限 */
+.mk{background:#fff;border:1.5px solid var(--rule-medium);border-radius:18px;padding:16px 18px;display:grid;gap:12px;
+  font-family:var(--f-sans);font-size:28px;line-height:1.3;color:var(--ink)}
+.mk-line{margin:0;font-family:var(--f-sans);font-size:28px;line-height:1.35}
+.mk-line.dim{color:var(--ink-soft)}.mk-line.big{font-size:34px;font-weight:700}.mk-line.tiny{font-size:28px;color:#9a9185}
+.mk-line.red{color:#A64C7C}.mk-line.grn{color:#6E7F45}
+.mk-btn{display:inline-block;border-radius:999px;padding:4px 22px;font-family:var(--f-sans);font-size:28px;line-height:1.3;border:1.5px solid var(--ink)}
+.mk-btn--fill{background:var(--ink);color:var(--paper)}
+.mk-btn--tonal{background:var(--lilac);border-color:var(--lilac)}
+.mk-btn.mk-btn--danger{background:#B5453A;border-color:#B5453A;color:#fff}
+.mk-btn--out{background:transparent}
+.mk-btn--text{border-color:transparent;text-decoration:underline}
+.mk-btn--ghost{background:#e8e4d8;border-color:#e8e4d8;color:#8a8478}
+.mk-btn--ico{display:inline-flex;gap:8px;align-items:center}
+.mk-btn--sq{border-radius:6px}
+.mk-btn--flat{background:#efeadb;border-color:#efeadb;color:var(--ink)}
+.mk-fieldw{display:grid;gap:4px;margin-top:14px}
+.mk-row .mk-fieldw{flex:1;min-width:0}
+.mk>.mk-fieldw:first-child{margin-top:14px}
+.mk-field{position:relative;border:2px solid var(--ink-soft);border-radius:8px;padding:20px 14px 6px;min-height:68px}
+.mk-field__l{position:absolute;left:10px;top:-17px;background:#fff;padding:0 6px;font-size:28px;color:var(--ink-soft)}
+.mk-field__v{font-size:28px}
+.mk-field--err{border-color:#A64C7C}.mk-field--err .mk-field__l{color:#A64C7C}
+.mk-field--ok{border-color:#6E7F45}
+.mk-field--ph .mk-field__v{color:#a9a193}
+.mk-field__h{font-size:28px;color:var(--ink-soft);padding-left:6px}
+.mk-field--err+.mk-field__h{color:#A64C7C}
+.mk-nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1.5px solid var(--rule-soft);padding-bottom:6px}
+.mk-nav span{padding:4px 14px;border-radius:999px;font-size:28px}
+.mk-nav .is-on{background:var(--ink);color:var(--paper)}
+.mk-card{border:1.5px solid var(--rule-soft);border-radius:16px;padding:14px 16px;display:grid;gap:8px;justify-items:start;background:#fbf9f1}
+.mk-card b{font-size:30px}.mk-card span{font-size:28px;color:var(--ink-soft)}
+.mk-chips{display:flex;gap:10px;flex-wrap:wrap}
+.mk-chips span{border:1.5px solid var(--rule-medium);border-radius:10px;padding:2px 14px;font-size:28px}
+.mk-chips .is-on{background:var(--lilac);border-color:var(--lilac)}
+.mk-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.mk-btn--ico{display:inline-flex;gap:8px;align-items:center}
+.mk-ico{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.mk-tabs{display:flex;justify-content:space-around;border-top:1.5px solid var(--rule-soft);padding-top:8px}
+.mk-tabs span{display:grid;justify-items:center;gap:2px;color:var(--ink-soft)}
+.mk-tabs i{font-style:normal;font-family:var(--f-sans);font-size:28px;line-height:1.1}
+.mk-tabs .is-on{color:var(--ink)}
+.mk-a{color:#1a5fb4;text-decoration:underline}.mk-a--v{color:#5b3d8f}
+.ux-svg{width:100%;height:auto;max-height:560px}
+.ux-note{margin:14px 0 0;font-family:var(--f-sans);font-size:30px;color:var(--ink-soft)}
+.ux-grid .code-pane pre{font-size:32px;line-height:1.4;max-height:none;overflow:hidden}
+.ux-grid .code-pane{margin:0}
+
+.mk-field--sel{display:flex;align-items:center;justify-content:space-between}
+.mk-row--end{justify-content:flex-end}
+.mk-ctl{display:inline-flex;align-items:center;gap:10px;font-size:28px}
+.mk-toggle{width:56px;height:32px;border-radius:16px;background:#d9d3c2;position:relative;flex:0 0 auto}
+.mk-toggle::after{content:'';position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.mk-toggle.is-on{background:var(--ink)}.mk-toggle.is-on::after{left:28px}
+.mk-check{width:28px;height:28px;border-radius:5px;border:2.5px solid var(--ink-soft);flex:0 0 auto;position:relative}
+.mk-check.is-on{background:var(--ink);border-color:var(--ink)}
+.mk-check.is-on::after{content:'';position:absolute;left:7px;top:2px;width:8px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.mk-radio{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink-soft);flex:0 0 auto;position:relative}
+.mk-radio.is-on{border-color:var(--ink)}.mk-radio.is-on::after{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--ink)}
+.mk-prog{height:10px;border-radius:5px;background:#e4dfcf;overflow:hidden}
+.mk-prog i{display:block;height:100%;width:60%;background:var(--ink)}
+.mk-prog--ind i{width:35%;margin-left:20%}
+.mk-spin{display:inline-block;width:34px;height:34px;border-radius:50%;border:4px solid #e4dfcf;border-top-color:var(--ink)}
+.mk-skel{display:grid;gap:10px}.mk-skel i{display:block;height:20px;border-radius:6px;background:#e4dfcf}
+.mk-skel i:nth-child(2){width:80%}.mk-skel i:nth-child(3){width:55%}
+.mk-snack{display:flex;justify-content:space-between;align-items:center;gap:20px;background:var(--ink);color:var(--paper);border-radius:8px;padding:10px 18px;font-size:28px}
+.mk-snack b{color:var(--lemon);font-weight:700}
+.mk-dialog{display:grid;gap:10px;background:#fbf9f1;border-radius:22px;padding:18px 22px;box-shadow:0 6px 18px rgba(42,36,27,.22);font-size:28px}
+.mk-dialog b{font-size:32px}.mk-dialog>span{color:var(--ink-soft)}
+.mk-tablist{display:flex;border-bottom:1.5px solid var(--rule-soft)}
+.mk-tablist span{padding:6px 22px;font-size:28px;color:var(--ink-soft)}
+.mk-tablist .is-on{color:var(--ink);border-bottom:4px solid var(--ink);font-weight:700}
+.mk-stepper{display:flex;gap:18px;align-items:center;font-size:28px}
+.mk-stepper span{display:inline-flex;align-items:center;gap:8px;color:var(--ink-soft)}
+.mk-stepper i{font-style:normal;width:40px;height:40px;border-radius:50%;background:#d9d3c2;display:inline-grid;place-items:center;font-size:28px}
+.mk-stepper .is-on{color:var(--ink)}.mk-stepper .is-on i{background:var(--ink);color:var(--paper)}
+.mk-table{display:grid;border:1.5px solid var(--rule-soft);border-radius:12px;overflow:hidden}
+.mk-trow{display:grid;grid-template-columns:repeat(var(--n),1fr);padding:6px 14px;font-size:28px;border-top:1px solid var(--rule-soft)}
+.mk-trow--h{background:#efeadb;border-top:0;font-weight:700}
+.mk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:28px}
+.mk-cal span{border-radius:50%;padding:2px 0}.mk-cal__h{color:var(--ink-soft)}
+.mk-cal .is-on{background:var(--ink);color:var(--paper)}
+.mk-toolbar{display:flex;align-items:center;gap:14px;background:#ece6d2;border-radius:12px;padding:10px 16px;font-size:30px}
+.mk-sp{flex:1}
+.mk-expw{display:grid;border:1.5px solid var(--rule-soft);border-radius:12px;overflow:hidden}
+.mk-exp{padding:8px 16px;border-top:1px solid var(--rule-soft);font-size:28px}.mk-exp:first-child{border-top:0}
+.mk-exp p{margin:0;display:flex;justify-content:space-between;align-items:center}
+.mk-exp span{display:block;color:var(--ink-soft);padding:4px 0 6px}
+.mk-badgew{position:relative;display:inline-flex}
+.mk-badgew b{position:absolute;right:-12px;top:-10px;background:#A64C7C;color:#fff;border-radius:14px;min-width:26px;height:26px;display:grid;place-items:center;font-size:28px}
+.mk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
 </style><link rel="stylesheet" href="../assets/deck-fonts.css">
 <link rel="stylesheet" href="../assets/deck-site.css">
 </head><body><div class="deck-viewport"><main class="deck-stage" id="deckStage"><section class="slide slide--cover active visible" data-label="AI 熱門週報"><p class="cover-kicker">AI 熱門週報 · 10/15</p><h1 class="cover-title">本週三個 AI 熱門網頁作品</h1><p class="cover-sub">看別人用 AI 把想法變成能動的網頁，找回這週程式碼的用途</p><div class="footer"><span>互動式網頁設計</span><span>01/05</span></div></section><section class="slide" data-label="板橋站共構開發案｜基地環境分析"><p class="eyebrow">案例 1｜AI 生成的純前端 3D 資訊圖表</p><p class="pagedot">02/05</p><h2 class="headline reveal">板橋站共構開發案｜基地環境分析</h2><div class="body-split body-split--shot showcase-split"><div class="reveal"><span class="code-label">實際畫面截圖</span><div class="shot-frame"><img class="shot" src="assets/showcase-banqiao.jpg" alt="板橋站共構開發案｜基地環境分析 的網頁截圖"></div></div><div class="reveal"><ul class="points showcase-points"><li class="reveal">把真實開發案（24 層、112 公尺、環狀線 Y16）畫成等軸 3D 基地分析。</li><li class="reveal">分層剖面、退台綠化、空橋動線全用 HTML／CSS／SVG，沒有 3D 引擎。</li><li class="reveal">託管在 GitHub Pages——和我們的範例頁一樣的發佈方式。</li></ul><div class="note reveal"><a href="https://a767thycode.github.io/banqiao-station-infographic/" target="_blank" rel="noopener">開啟這個作品</a>（a767thycode.github.io/banqiao-station-infographic）</div><p class="mini-lead reveal">跟這堂課的關聯</p><ul class="points showcase-points"><li class="reveal">整頁只有 div 定位＋SVG＋分層顯示，是 CH3 排版與 CH5 圖解的進階版。</li><li class="reveal">樓層、席位、年份都寫成資料再渲染——正是本週的主題。</li></ul></div></div><div class="footer"><span>AI 熱門週報</span><span>勤益科大進修部</span></div></section><section class="slide" data-label="WeduLab 互動教學工具集"><p class="eyebrow">案例 2｜27 個瀏覽器即用的教學小工具</p><p class="pagedot">03/05</p><h2 class="headline reveal">WeduLab 互動教學工具集</h2><div class="body-split body-split--shot showcase-split"><div class="reveal"><span class="code-label">實際畫面截圖</span><div class="shot-frame"><img class="shot" src="assets/showcase-wedulab.jpg" alt="WeduLab 互動教學工具集 的網頁截圖"></div></div><div class="reveal"><ul class="points showcase-points"><li class="reveal">電路實驗、3D 等高線、大氣環流等 27 個互動工具，開網頁就能操作。</li><li class="reveal">每個工具是獨立小網頁：Canvas 繪圖＋即時參數＋數據記錄。</li><li class="reveal">已累積一萬七千多人次使用，中英介面、免安裝免登入。</li></ul><div class="note reveal"><a href="https://wedulab.com/" target="_blank" rel="noopener">開啟這個作品</a>（wedulab.com）</div><p class="mini-lead reveal">跟這堂課的關聯</p><ul class="points showcase-points"><li class="reveal">每個工具都是「資料 → 畫面」：拉桿改數、圖立刻重畫——CH5 的完整應用。</li><li class="reveal">一人＋AI 協作維護 27 個工具：小團隊做大型工具集的實例。</li></ul></div></div><div class="footer"><span>AI 熱門週報</span><span>勤益科大進修部</span></div></section><section class="slide" data-label="Ask by Jig：問什麼都給你 3D 說明"><p class="eyebrow">案例 3｜AI 生成互動 3D 說明</p><p class="pagedot">04/05</p><h2 class="headline reveal">Ask by Jig：問什麼都給你 3D 說明</h2><div class="body-split body-split--shot showcase-split"><div class="reveal"><span class="code-label">實際畫面截圖</span><div class="shot-frame"><img class="shot" src="assets/showcase-jig.jpg" alt="Ask by Jig：問什麼都給你 3D 說明 的網頁截圖"></div></div><div class="reveal"><ul class="points showcase-points"><li class="reveal">輸入一句話（「龍捲風怎麼形成？」），AI 生成可旋轉的互動 3D 說明。</li><li class="reveal">同一作品可在網頁、iPhone、Vision Pro 播放，目前完全免費。</li><li class="reveal">站上大量他人作品：風力發電、板塊碰撞，可直接拆解學習。</li></ul><div class="note reveal"><a href="https://ask.jig.com/" target="_blank" rel="noopener">開啟這個作品</a>（ask.jig.com）</div><p class="mini-lead reveal">跟這堂課的關聯</p><ul class="points showcase-points"><li class="reveal">「提問 → AI 生成 → 立即互動」：會問問題就是產出內容。</li><li class="reveal">寫 prompt 用的就是本週語言：把資料的形狀講清楚，AI 才做得對。</li></ul></div></div><div class="footer"><span>AI 熱門週報</span><span>勤益科大進修部</span></div></section><section class="slide" data-label="三個案例速覽"><p class="eyebrow">收尾</p><p class="pagedot">05/05</p><h2 class="headline reveal">三個案例速覽</h2><div class="body-full showcase-outro"><div class="tbl"><div class="tbl__row tbl__row--head"><span>作品</span><span>網址</span><span>一句話</span></div><div class="tbl__row"><span class="tbl__el">板橋站共構開發案｜基地環境分析</span><span class="tbl__use"><a href="https://a767thycode.github.io/banqiao-station-infographic/" target="_blank" rel="noopener">a767thycode.github.io/banqiao-station-infographic</a></span><span class="tbl__use">AI 生成的純前端 3D 資訊圖表</span></div><div class="tbl__row"><span class="tbl__el">WeduLab 互動教學工具集</span><span class="tbl__use"><a href="https://wedulab.com/" target="_blank" rel="noopener">wedulab.com</a></span><span class="tbl__use">27 個瀏覽器即用的教學小工具</span></div><div class="tbl__row"><span class="tbl__el">Ask by Jig：問什麼都給你 3D 說明</span><span class="tbl__use"><a href="https://ask.jig.com/" target="_blank" rel="noopener">ask.jig.com</a></span><span class="tbl__use">AI 生成互動 3D 說明</span></div></div><ul class="points showcase-points"><li class="reveal">三個作品都沒用框架、沒裝軟體——<b>一頁 HTML 就能開始</b>。</li><li class="reveal">共同點：把資料的形狀講清楚（本週的型別與 interface），AI 才生成得對。</li><li class="reveal">本週練習做完，你手上就有和它們同類的第一件作品。</li></ul></div><div class="footer"><span>AI 熱門週報</span><span>勤益科大進修部</span></div></section></main></div><a class="deck-backlink" href="../">← 回簡報總覽</a>
@@ -867,6 +1104,11 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--pink); o
    要改行為請改本檔，不要改產出的簡報 HTML。
    2026-10-17：移除圖解步驟動畫（逐步揭示／自動播放／下一步／重播／暫停），
                圖解內容一次全部呈現；「深入說明」Dialog 保留。
+   2026-12-10：講者模式（講師版限定：有 build.py 內嵌的 #deckNotes 才啟用；
+               publish_slides.py 發佈時移除 #deckNotes，網站學生版沒有此功能）。
+               按 P 開講者視窗（同一份 HTML 加 #presenter）：
+               目前頁、下一頁預覽、講稿（build.py 內嵌的 #deckNotes）、計時。
+               兩個視窗用 postMessage 同步換頁，任一邊換頁另一邊跟著換。
    =========================================== */
 class SlidePresentation{
   constructor(){
@@ -876,19 +1118,28 @@ class SlidePresentation{
     this.stage=document.getElementById('deckStage');
     this.progress=document.getElementById('progress');
     this.counter=document.getElementById('counter');
+    this.notesEl=document.getElementById('deckNotes');
+    this.presenter=!!this.notesEl&&location.hash==='#presenter';
+    this.peer=this.presenter?window.opener:null;
+    if(this.presenter)this.initPresenter();
+    addEventListener('message',e=>this.onMessage(e));
     this.scale();
     addEventListener('resize',()=>this.scale());
     this.nav();
     /* 頁碼已由右下角換頁鈕顯示：頁尾內的「NN/總頁」「CHn · NN/總頁」不再重複 */
     document.querySelectorAll('.footer > span').forEach(s=>{if(/^(CH\d+\s*·\s*)?\d+\/\d+$/.test(s.textContent.trim()))s.classList.add('pg-dup');});
     this.initDiagrams();
-    this.show(0);
+    this.show(0,true);
   }
   /* 固定 16:9：整個 stage 等比縮放並置中，不重排內容 */
   scale(){
-    const f=Math.min(innerWidth/1920,innerHeight/1080),
-          x=(innerWidth-1920*f)/2,y=(innerHeight-1080*f)/2;
-    this.stage.style.transform=`translate(${x}px, ${y}px) scale(${f})`;
+    this.fit(this.stage,this.stage.parentElement);
+    if(this.nextStage)this.fit(this.nextStage,this.nextStage.parentElement);
+  }
+  fit(stage,box){
+    const w=box.clientWidth,h=box.clientHeight,
+          f=Math.min(w/1920,h/1080),x=(w-1920*f)/2,y=(h-1080*f)/2;
+    stage.style.transform=`translate(${x}px, ${y}px) scale(${f})`;
   }
   nav(){
     document.addEventListener('keydown',e=>{
@@ -900,6 +1151,7 @@ class SlidePresentation{
       if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.show(this.current-1);}
       if(e.key==='Home')this.show(0);
       if(e.key==='End')this.show(this.total-1);
+      if((e.key==='p'||e.key==='P')&&this.notesEl&&!this.presenter){e.preventDefault();this.openPresenter();}
     });
     /* 觸控滑動（左滑下一頁、右滑上一頁；Dialog 開啟時不換頁） */
     let sx=0,sy=0;
@@ -922,8 +1174,10 @@ class SlidePresentation{
     this.navPair.insertBefore(this.counter,this.navPair.lastChild); /* 頁碼夾在兩鈕中間，避免舞台外的計數器蓋住按鈕 */
     this.stage.appendChild(this.navPair);
   }
-  show(i){
+  show(i,fromPeer){
     this.current=Math.max(0,Math.min(i,this.total-1));
+    if(!fromPeer&&this.peer&&!this.peer.closed)this.peer.postMessage({deck:'goto',i:this.current},'*');
+    if(this.presenter)this.updatePresenter();
     this.slides.forEach((s,n)=>{s.classList.toggle('active',n===this.current);s.classList.toggle('visible',n===this.current);});
     this.progress.style.width=((this.current+1)/this.total*100)+'%';
     this.counter.textContent=(this.current+1)+' / '+this.total;
@@ -945,6 +1199,49 @@ class SlidePresentation{
     });
   }
   closeDialog(d){ d.classList.remove('is-dialog'); }
+  /* ---------- 講者模式 ---------- */
+  openPresenter(){
+    const w=window.open(location.href.split('#')[0]+'#presenter','deck-presenter','width=1280,height=800');
+    if(w)this.peer=w;
+  }
+  onMessage(e){
+    const m=e.data;if(!m||typeof m!=='object')return;
+    if(m.deck==='goto'&&e.source){this.peer=e.source;this.show(m.i,true);}
+    if(m.deck==='hello'&&e.source){this.peer=e.source;e.source.postMessage({deck:'goto',i:this.current},'*');}
+  }
+  initPresenter(){
+    let notes={};
+    try{notes=JSON.parse(this.notesEl.textContent);}catch(_){}
+    this.notes=notes;
+    document.body.classList.add('is-presenter');
+    document.title='講者模式｜'+document.title;
+    const ui=document.createElement('div');ui.className='pv';
+    ui.innerHTML='<header class="pv-bar"><span class="pv-count"></span><span class="pv-timer" title="點一下重新計時">00:00</span><span class="pv-clock"></span></header>'
+      +'<div class="pv-cur"></div><div class="pv-side"><div class="pv-label">下一頁</div><div class="pv-next"><main class="deck-stage"></main></div>'
+      +'<div class="pv-label">講稿</div><div class="pv-notes"></div></div>';
+    document.body.appendChild(ui);
+    ui.querySelector('.pv-cur').appendChild(this.stage.parentElement);
+    this.nextStage=ui.querySelector('.pv-next .deck-stage');
+    this.pv={count:ui.querySelector('.pv-count'),notes:ui.querySelector('.pv-notes'),timer:ui.querySelector('.pv-timer'),clock:ui.querySelector('.pv-clock')};
+    let t0=Date.now();
+    this.pv.timer.addEventListener('click',()=>{t0=Date.now();});
+    const pad=n=>String(n).padStart(2,'0');
+    const tick=()=>{const s=Math.floor((Date.now()-t0)/1000),d=new Date();
+      this.pv.timer.textContent=(s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60);
+      this.pv.clock.textContent=pad(d.getHours())+':'+pad(d.getMinutes());};
+    tick();setInterval(tick,1000);
+    if(this.peer)this.peer.postMessage({deck:'hello'},'*');
+  }
+  updatePresenter(){
+    if(!this.pv)return;
+    const s=this.slides[this.current],nx=this.slides[this.current+1];
+    this.pv.count.textContent=(this.current+1)+' / '+this.total+'　'+(s.dataset.label||'');
+    this.nextStage.innerHTML='';
+    if(nx){const c=nx.cloneNode(true);c.classList.add('active','visible');this.nextStage.appendChild(c);}
+    else this.nextStage.innerHTML='<div class="pv-end">（最後一頁）</div>';
+    this.pv.notes.innerHTML=this.notes[this.current+1]||'<p class="pv-empty">（本頁無講稿）</p>';
+    this.pv.notes.scrollTop=0;
+  }
   /* 保留介面：匯出／列印流程會呼叫，現已無計時器 */
   pauseAll(){}
 }

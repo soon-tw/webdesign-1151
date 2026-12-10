@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>active：按下去的回饋</title>
+<style>
+/* 基本設定 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4;
+  color: #2a241b;
+}
+
+.wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px; }
+h1 { margin: 0 0 6px; }
+.sub { color: #6b6355; }
+.row { display: flex; gap: 12px; margin: 22px 0; }
+.btn { font: inherit; font-weight: 700; padding: 12px 22px; border-radius: 12px; border: 0;
+       background: #2f5d50; color: #fff; cursor: pointer; }
+.btn--ghost { background: transparent; color: #2f5d50; box-shadow: inset 0 0 0 1.5px #2f5d50; }
+.text { font-size: 18px; line-height: 1.9; }
+.link { color: #2f5d50; font-weight: 700; text-decoration: none; }
+
+/* 步驟 2 */
+.btn { transition: background-color .2s ease-out, box-shadow .2s ease-out; }
+.btn:hover { background: #244a40; }
+.btn--ghost:hover { background: rgba(47, 93, 80, .08); }
+
+/* 步驟 3 */
+.btn { transition: background-color .2s ease-out, box-shadow .2s ease-out, transform .1s ease-out; }
+.btn:active { transform: scale(.96); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>按鈕與連結</h1>
+  <p class="sub">把滑鼠移上去、按下去、用 Tab 鍵移過來，看看每一種回饋。</p>
+  <div class="row">
+    <button class="btn" type="button">加入點餐</button>
+    <button class="btn btn--ghost" type="button">稍後再說</button>
+  </div>
+  <p class="text">今晚想吃什麼？先看看<a class="link" href="#">完整菜單</a>，或是直接<a class="link" href="#">打電話訂位</a>。</p>
+</main>
+</body>
+</html>

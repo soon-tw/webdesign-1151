@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>暫停與減少動態</title>
+<style>
+/* 基本設定 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4;
+  color: #2a241b;
+}
+
+body { background: #1e2a3a; color: #f4efe4; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 60px 20px; }
+.btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px; border: 1.5px solid #f4efe4;
+       background: transparent; color: #f4efe4; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main class="wrap">
+  <h1>冬夜的宵夜攤</h1>
+  <p>外面下雪了，進來喝碗熱湯。</p>
+  <button class="btn" id="pause" type="button">暫停下雪</button>
+</main>
+<script>
+const canvas = document.querySelector('#sky');
+const ctx = canvas.getContext('2d');
+
+// 依螢幕像素密度放大畫布，視窗縮放時重設
+function fit() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = innerWidth * dpr;
+  canvas.height = innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // 之後照 CSS 像素畫
+  ctx.fillStyle = 'rgba(255, 255, 255, .9)';
+}
+fit();
+addEventListener('resize', fit);
+
+// 用陣列裝 120 片雪，每片大小、速度、飄動都不同
+const flakes = Array.from({ length: 120 }, () => ({
+  x: Math.random() * innerWidth,
+  y: Math.random() * innerHeight,
+  r: 1 + Math.random() * 3,
+  speed: .4 + Math.random() * 1.2,
+  drift: Math.random() * Math.PI * 2,
+}));
+
+function update(f) {
+  f.y += f.speed;
+  f.drift += .01;
+  f.x += Math.sin(f.drift) * .4;          // 左右飄
+  if (f.y > innerHeight) { f.y = -5; f.x = Math.random() * innerWidth; }
+}
+
+function draw(f) {
+  ctx.beginPath();
+  ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// 步驟 6：可以暫停；系統開了「減少動態」就預設暫停
+let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pauseBtn = document.querySelector('#pause');
+pauseBtn.textContent = paused ? '開始下雪' : '暫停下雪';
+pauseBtn.addEventListener('click', () => {
+  paused = !paused;
+  pauseBtn.textContent = paused ? '開始下雪' : '暫停下雪';
+});
+
+function frame() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  flakes.forEach((f) => { if (!paused) update(f); draw(f); });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

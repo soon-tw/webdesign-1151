@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 旋轉</title>
+<style>
+/* 基本設定 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4;
+  color: #2a241b;
+}
+
+.wrap { max-width: 640px; margin: 0 auto; padding: 28px 20px; }
+.sub { color: #6b6355; }
+.flip { font: inherit; border: 0; padding: 0; background: none; cursor: pointer;
+        width: 300px; height: 200px; margin-top: 12px; }
+.face { display: grid; place-content: center; gap: 8px; text-align: center;
+        width: 100%; height: 100%; border-radius: 18px; padding: 20px; }
+.face b { font-size: 24px; }
+.face--front { background: #2f5d50; color: #fff; }
+.face--back { background: #fff3cf; color: #2a241b; border: 1.5px solid #e6d7a8; }
+
+/* 步驟 2 */
+.flip { position: relative; }
+.face { position: absolute; inset: 0; }
+
+/* 步驟 3 */
+.flip { perspective: 900px; }
+.face { transition: transform .6s ease-in-out; }
+.face--back { transform: rotateY(180deg); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>今日特餐</h1>
+  <p class="sub">點一下卡片，看背面的說明。</p>
+  <button class="flip" id="flip" type="button" aria-pressed="false">
+    <span class="face face--front"><b>紅燒牛肉麵</b><small>點我看內容</small></span>
+    <span class="face face--back"><b>120 元</b><small>牛腱、牛筋各半，麵可以加大</small></span>
+  </button>
+</main>
+</body>
+</html>

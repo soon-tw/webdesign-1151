@@ -342,6 +342,29 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
 .nav-pair{align-items:center}
 .pagedot,.footer .pg-dup{display:none}
 @media print{.nav-pair{display:none}}
+/* ---- 講者模式（#presenter，只在講者自己的螢幕；字級以螢幕 px 計，不受 1920×1080 下限表約束） ---- */
+body.is-presenter{background:#1d1b18;color:#f2eedf}
+.is-presenter .progress,.is-presenter .nav-pair{display:none}
+.pv{position:fixed;inset:0;display:grid;grid-template-columns:62fr 38fr;grid-template-rows:auto 1fr;gap:12px 16px;padding:12px 16px 16px;
+  font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+.pv-bar{grid-column:1/-1;display:flex;align-items:baseline;gap:28px;font-size:20px}
+.pv-count{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pv-timer{font-size:32px;font-variant-numeric:tabular-nums;cursor:pointer;color:var(--lemon,#f3e3a1)}
+.pv-clock{font-size:24px;font-variant-numeric:tabular-nums;opacity:.7}
+.pv-cur{position:relative;min-height:0}
+.pv-cur .deck-viewport{position:absolute;inset:0;background:transparent}
+.pv-side{display:flex;flex-direction:column;gap:8px;min-height:0}
+.pv-label{font-size:16px;opacity:.6}
+.pv-next{position:relative;flex:none;aspect-ratio:16/9;overflow:hidden;background:#000}
+.pv-next *{animation:none!important;transition:none!important}
+.pv-end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;color:var(--ink-soft)}
+.pv-notes{flex:1;min-height:0;overflow:auto;font-size:24px;line-height:1.65;padding-right:8px}
+.pv-notes p,.pv-notes ul,.pv-notes blockquote{margin:0 0 .7em}
+.pv-notes ul{padding-left:1.2em}
+.pv-notes blockquote{font-size:20px;opacity:.75;border-left:3px solid rgba(242,238,223,.3);padding-left:12px}
+.pv-notes code{font-family:var(--f-code);font-size:.9em}
+.pv-notes .cue{color:var(--lemon,#f3e3a1)}
+.pv-empty{opacity:.5}
 .edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
 .edit-toggle {
   position: fixed; top: 16px; left: 16px; z-index: 10001;
@@ -859,6 +882,64 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--pink); o
 .showcase-outro .points li { font-size: 30px; line-height: 1.5; }
 
 /* ===========================================
+   CH12 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+
+/* ===========================================
+   CH13 additions
+   =========================================== */
+.bw{margin:0;border:1.5px solid var(--rule-medium);border-radius:18px;overflow:hidden;background:#fff}
+.bw__bar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(42,36,27,.06);border-bottom:1px solid var(--rule-soft);
+  font-family:var(--f-code);font-size:28px;color:var(--ink-soft);white-space:nowrap;overflow:hidden}
+.bw__bar::before{content:'';flex:0 0 52px;height:14px;background:radial-gradient(circle,#d6cbbb 6px,transparent 7px) 0 0/18px 14px repeat-x}
+.bw img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;object-position:top}
+.bw figcaption{padding:10px 18px;font-family:var(--f-sans);font-size:28px;color:var(--ink-soft);border-top:1px solid var(--rule-soft)}
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+
+/* ===========================================
+   CH14 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+.ux-grid .ux-two .shot img{max-height:300px}
+.ux-grid .shot-s .shot img{max-height:330px}
+
+/* ===========================================
+   CH15 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+.ux-grid .ux-two .shot img{max-height:320px}
+
+/* ===========================================
+   CH16 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+
+/* ===========================================
+   CH17 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+
+/* ===========================================
+   CH13A additions
+   =========================================== */
+.bw{margin:0;border:1.5px solid var(--rule-medium);border-radius:18px;overflow:hidden;background:#fff}
+.bw__bar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(42,36,27,.06);border-bottom:1px solid var(--rule-soft);
+  font-family:var(--f-code);font-size:28px;color:var(--ink-soft);white-space:nowrap;overflow:hidden}
+.bw__bar::before{content:'';flex:0 0 52px;height:14px;background:radial-gradient(circle,#d6cbbb 6px,transparent 7px) 0 0/18px 14px repeat-x}
+.bw img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;object-position:top}
+.bw figcaption{padding:10px 18px;font-family:var(--f-sans);font-size:28px;color:var(--ink-soft);border-top:1px solid var(--rule-soft)}
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+.ux-grid .shot--wide img{height:400px;object-fit:cover;object-position:top}
+
+/* ===========================================
    UX additions
    =========================================== */
 .ch5-grid.ux-grid{grid-template-rows:minmax(0,1fr)}
@@ -1023,6 +1104,11 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--pink); o
    要改行為請改本檔，不要改產出的簡報 HTML。
    2026-10-17：移除圖解步驟動畫（逐步揭示／自動播放／下一步／重播／暫停），
                圖解內容一次全部呈現；「深入說明」Dialog 保留。
+   2026-12-10：講者模式（講師版限定：有 build.py 內嵌的 #deckNotes 才啟用；
+               publish_slides.py 發佈時移除 #deckNotes，網站學生版沒有此功能）。
+               按 P 開講者視窗（同一份 HTML 加 #presenter）：
+               目前頁、下一頁預覽、講稿（build.py 內嵌的 #deckNotes）、計時。
+               兩個視窗用 postMessage 同步換頁，任一邊換頁另一邊跟著換。
    =========================================== */
 class SlidePresentation{
   constructor(){
@@ -1032,19 +1118,28 @@ class SlidePresentation{
     this.stage=document.getElementById('deckStage');
     this.progress=document.getElementById('progress');
     this.counter=document.getElementById('counter');
+    this.notesEl=document.getElementById('deckNotes');
+    this.presenter=!!this.notesEl&&location.hash==='#presenter';
+    this.peer=this.presenter?window.opener:null;
+    if(this.presenter)this.initPresenter();
+    addEventListener('message',e=>this.onMessage(e));
     this.scale();
     addEventListener('resize',()=>this.scale());
     this.nav();
     /* 頁碼已由右下角換頁鈕顯示：頁尾內的「NN/總頁」「CHn · NN/總頁」不再重複 */
     document.querySelectorAll('.footer > span').forEach(s=>{if(/^(CH\d+\s*·\s*)?\d+\/\d+$/.test(s.textContent.trim()))s.classList.add('pg-dup');});
     this.initDiagrams();
-    this.show(0);
+    this.show(0,true);
   }
   /* 固定 16:9：整個 stage 等比縮放並置中，不重排內容 */
   scale(){
-    const f=Math.min(innerWidth/1920,innerHeight/1080),
-          x=(innerWidth-1920*f)/2,y=(innerHeight-1080*f)/2;
-    this.stage.style.transform=`translate(${x}px, ${y}px) scale(${f})`;
+    this.fit(this.stage,this.stage.parentElement);
+    if(this.nextStage)this.fit(this.nextStage,this.nextStage.parentElement);
+  }
+  fit(stage,box){
+    const w=box.clientWidth,h=box.clientHeight,
+          f=Math.min(w/1920,h/1080),x=(w-1920*f)/2,y=(h-1080*f)/2;
+    stage.style.transform=`translate(${x}px, ${y}px) scale(${f})`;
   }
   nav(){
     document.addEventListener('keydown',e=>{
@@ -1056,6 +1151,7 @@ class SlidePresentation{
       if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.show(this.current-1);}
       if(e.key==='Home')this.show(0);
       if(e.key==='End')this.show(this.total-1);
+      if((e.key==='p'||e.key==='P')&&this.notesEl&&!this.presenter){e.preventDefault();this.openPresenter();}
     });
     /* 觸控滑動（左滑下一頁、右滑上一頁；Dialog 開啟時不換頁） */
     let sx=0,sy=0;
@@ -1078,8 +1174,10 @@ class SlidePresentation{
     this.navPair.insertBefore(this.counter,this.navPair.lastChild); /* 頁碼夾在兩鈕中間，避免舞台外的計數器蓋住按鈕 */
     this.stage.appendChild(this.navPair);
   }
-  show(i){
+  show(i,fromPeer){
     this.current=Math.max(0,Math.min(i,this.total-1));
+    if(!fromPeer&&this.peer&&!this.peer.closed)this.peer.postMessage({deck:'goto',i:this.current},'*');
+    if(this.presenter)this.updatePresenter();
     this.slides.forEach((s,n)=>{s.classList.toggle('active',n===this.current);s.classList.toggle('visible',n===this.current);});
     this.progress.style.width=((this.current+1)/this.total*100)+'%';
     this.counter.textContent=(this.current+1)+' / '+this.total;
@@ -1101,6 +1199,49 @@ class SlidePresentation{
     });
   }
   closeDialog(d){ d.classList.remove('is-dialog'); }
+  /* ---------- 講者模式 ---------- */
+  openPresenter(){
+    const w=window.open(location.href.split('#')[0]+'#presenter','deck-presenter','width=1280,height=800');
+    if(w)this.peer=w;
+  }
+  onMessage(e){
+    const m=e.data;if(!m||typeof m!=='object')return;
+    if(m.deck==='goto'&&e.source){this.peer=e.source;this.show(m.i,true);}
+    if(m.deck==='hello'&&e.source){this.peer=e.source;e.source.postMessage({deck:'goto',i:this.current},'*');}
+  }
+  initPresenter(){
+    let notes={};
+    try{notes=JSON.parse(this.notesEl.textContent);}catch(_){}
+    this.notes=notes;
+    document.body.classList.add('is-presenter');
+    document.title='講者模式｜'+document.title;
+    const ui=document.createElement('div');ui.className='pv';
+    ui.innerHTML='<header class="pv-bar"><span class="pv-count"></span><span class="pv-timer" title="點一下重新計時">00:00</span><span class="pv-clock"></span></header>'
+      +'<div class="pv-cur"></div><div class="pv-side"><div class="pv-label">下一頁</div><div class="pv-next"><main class="deck-stage"></main></div>'
+      +'<div class="pv-label">講稿</div><div class="pv-notes"></div></div>';
+    document.body.appendChild(ui);
+    ui.querySelector('.pv-cur').appendChild(this.stage.parentElement);
+    this.nextStage=ui.querySelector('.pv-next .deck-stage');
+    this.pv={count:ui.querySelector('.pv-count'),notes:ui.querySelector('.pv-notes'),timer:ui.querySelector('.pv-timer'),clock:ui.querySelector('.pv-clock')};
+    let t0=Date.now();
+    this.pv.timer.addEventListener('click',()=>{t0=Date.now();});
+    const pad=n=>String(n).padStart(2,'0');
+    const tick=()=>{const s=Math.floor((Date.now()-t0)/1000),d=new Date();
+      this.pv.timer.textContent=(s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60);
+      this.pv.clock.textContent=pad(d.getHours())+':'+pad(d.getMinutes());};
+    tick();setInterval(tick,1000);
+    if(this.peer)this.peer.postMessage({deck:'hello'},'*');
+  }
+  updatePresenter(){
+    if(!this.pv)return;
+    const s=this.slides[this.current],nx=this.slides[this.current+1];
+    this.pv.count.textContent=(this.current+1)+' / '+this.total+'　'+(s.dataset.label||'');
+    this.nextStage.innerHTML='';
+    if(nx){const c=nx.cloneNode(true);c.classList.add('active','visible');this.nextStage.appendChild(c);}
+    else this.nextStage.innerHTML='<div class="pv-end">（最後一頁）</div>';
+    this.pv.notes.innerHTML=this.notes[this.current+1]||'<p class="pv-empty">（本頁無講稿）</p>';
+    this.pv.notes.scrollTop=0;
+  }
   /* 保留介面：匯出／列印流程會呼叫，現已無計時器 */
   pauseAll(){}
 }

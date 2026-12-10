@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A2｜骨架屏 Loading</title><style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4; color: #2a241b; font-size: 15px;
+}
+header { padding: 16px 24px 14px; background: #2f5d50; color: #fff; }
+header h1 { margin: 0 0 4px; font-size: 24px; }
+header .sub { margin: 0; font-size: 14px; opacity: .92; }
+.hd-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.hd-actions button {
+  border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.12);
+  color: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 14px;
+}
+.hd-actions button:hover { background: rgba(255,255,255,.26); }
+
+.steps { padding: 12px 24px 14px; background: #fff; border-bottom: 1px solid #d8d0c5; }
+.steps__hd {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 10px; font-size: 13px; color: #6b6355;
+}
+.steps__hd b { color: #2a241b; }
+.steps__hd .pos { margin-left: auto; font-weight: 700; color: #2f5d50; }
+.steps__nav { display: flex; gap: 6px; }
+.steps__nav button {
+  border: 1px solid #cfc4b5; background: #fff; border-radius: 8px;
+  padding: 4px 10px; cursor: pointer; font-size: 13px;
+}
+.steps__nav button:disabled { opacity: .35; cursor: default; }
+.steps__list {
+  list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0,1fr));
+  gap: 8px; margin: 0; padding: 0;
+}
+.steps__list button {
+  width: 100%; height: 100%; display: flex; gap: 8px; text-align: left;
+  padding: 8px 10px; background: #faf7f0; border: 1px solid #e1d8cc;
+  border-radius: 10px; cursor: pointer; font-size: 13px; line-height: 1.35; color: inherit;
+}
+.steps__list button b {
+  flex: 0 0 20px; height: 20px; border-radius: 50%; background: #e1d8cc;
+  display: grid; place-items: center; font-size: 12px;
+}
+.steps__list button.active { background: #eef5f1; border-color: #2f5d50; }
+.steps__list button.active b { background: #2f5d50; color: #fff; }
+
+.how {
+  margin: 12px 0 0; padding: 10px 14px; background: #eef5f1;
+  border-left: 4px solid #2f5d50; border-radius: 0 10px 10px 0;
+}
+.how__hd { margin: 0 0 4px; font-weight: 700; color: #2f5d50; font-size: 14px; }
+.how__body { margin: 0; line-height: 1.65; }
+.steps__check { margin: 12px 0 0; font-size: 13px; color: #4a4238; line-height: 1.6; }
+.note { margin: 10px 0 0; font-size: 13px; color: #7a6f5e; }
+
+main { display: grid; grid-template-columns: 46% 54%; gap: 14px; padding: 14px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.tabs button {
+  border: 1px solid #d7cdbf; background: #fff; border-radius: 10px 10px 0 0;
+  padding: 7px 14px; cursor: pointer; font-size: 13px; color: #6b6355;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.tabs button.on { background: #2f5d50; border-color: #2f5d50; color: #fff; }
+.pane {
+  border: 1px solid #d7cdbf; border-radius: 0 12px 12px 12px;
+  background: #fff; overflow: hidden;
+}
+.pane pre {
+  margin: 0; padding: 14px; font-size: 13px; line-height: 1.5; white-space: pre-wrap;
+  font-family: "JetBrains Mono", ui-monospace, monospace; max-height: 620px; overflow: auto;
+}
+.pane .fname {
+  font-size: 12px; color: #8a7f6d; padding: 6px 14px; border-bottom: 1px solid #eee6da;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.preview-wrap { display: grid; gap: 8px; align-content: start; }
+iframe {
+  width: 100%; height: 620px; border: 1px solid #d7cdbf; border-radius: 14px; background: #fff;
+}
+.status { font-size: 13px; color: #625a50; }
+
+@media (max-width: 1100px) {
+  main { grid-template-columns: 1fr; }
+  iframe { height: 460px; }
+  .steps__list { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+</style></head><body>
+<header>
+  <h1>A2｜骨架屏 Loading</h1>
+  <p class="sub">檢查點：讀取中顯示灰色骨架與流光，讀完內容淡入</p>
+  <div class="hd-actions">
+    <button id="copy">複製目前檔案</button>
+    <button id="reload">重新整理預覽</button>
+    <button id="open">開新視窗</button>
+  </div>
+</header>
+<section class="steps">
+  <p class="steps__hd">製作步驟（<b>點任一步</b>可切換檔案與右側畫面）
+    <span class="pos" id="pos">第 1 步／共 6 步</span>
+    <span class="steps__nav"><button id="prev">◀ 上一步</button><button id="next">下一步 ▶</button></span>
+  </p>
+  <ol class="steps__list" id="stepList"><li><button data-step="1"><b>1</b><span>列表結構</span></button></li><li><button data-step="2"><b>2</b><span>骨架：灰色方塊</span></button></li><li><button data-step="3"><b>3</b><span>流光：讓人知道「還在跑」</span></button></li><li><button data-step="4"><b>4</b><span>JS：讀取 1.5 秒後顯示</span></button></li><li><button data-step="5"><b>5</b><span>內容淡入</span></button></li><li><button data-step="6"><b>6</b><span>aria-busy 與減少動態</span></button></li></ol>
+  <div class="how">
+    <p class="how__hd" id="howTitle"></p>
+    <p class="how__body" id="howBody"></p>
+  </div>
+  <p class="steps__check"><b>做完自己檢查：</b>骨架和真內容大小一致，切換時版面不跳動。</p>
+  <p class="note"><b>操作方式：</b>左側三個分頁就是 CodePen 的 HTML／CSS／JS 三欄，複製貼上即可；要放進 Angular：HTML 進元件的 .html、CSS 進元件的 .css（或 styles.css）、JS 的邏輯改寫成元件方法（見簡報「搬進 Angular」）。<br>右側是本步程式<b>實際執行</b>的畫面：把滑鼠移上去、點按鈕、捲動，動效都是真的。</p>
+</section>
+<main>
+  <section>
+    <div class="tabs" id="tabs"></div>
+    <div class="pane"><div class="fname" id="fname"></div><pre id="code"></pre></div>
+    <div class="status" id="status"></div>
+  </section>
+  <section class="preview-wrap">
+    <iframe id="preview" title="本步執行結果"></iframe>
+    <div class="status">預覽路徑：<span id="ppath"></span></div>
+  </section>
+</main>
+<script id="data" type="application/json">[{"title": "列表結構", "desc": "先做好「資料回來後」的樣子：頭像、店名、說明。", "files": [{"name": "HTML", "code": "<main class=\"wrap\">\n  <h1>今晚營業的店<\/h1>\n  <button class=\"btn\" id=\"load\" type=\"button\">讀取店家<\/button>\n  <ul class=\"list\" id=\"list\" aria-busy=\"false\">\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>阿明炒飯<\/b><p>營業到 02:00．步行 3 分鐘<\/p><\/div><\/li>\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>老張水餃<\/b><p>營業到 01:00．步行 5 分鐘<\/p><\/div><\/li>\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>巷口豆花<\/b><p>營業到 00:30．步行 2 分鐘<\/p><\/div><\/li>\n  <\/ul>\n<\/main>\n"}, {"name": "CSS", "code": "/* 基本設定 */\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: \"PingFang TC\", \"Microsoft JhengHei\", \"Noto Sans TC\", sans-serif;\n  background: #f4efe4;\n  color: #2a241b;\n}\n\n.wrap { max-width: 640px; margin: 0 auto; padding: 28px 20px; }\n.btn { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 1.5px solid #2f5d50;\n       background: #fff; color: #2f5d50; cursor: pointer; }\n.list { list-style: none; padding: 0; display: grid; gap: 12px; margin-top: 18px; }\n.item { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 14px; padding: 14px; }\n.avatar { flex: 0 0 48px; height: 48px; border-radius: 50%; background: #e1a4c2; }\n.item b { display: block; font-size: 17px; }\n.item p { margin: 4px 0 0; color: #6b6355; font-size: 14px; }\n"}], "preview": "ch14_skeleton/preview/step01.html"}, {"title": "骨架：灰色方塊", "desc": "讀取中時，文字變透明、改成灰色圓角方塊，保留原本的大小與位置。", "files": [{"name": "HTML", "code": "<main class=\"wrap\">\n  <h1>今晚營業的店<\/h1>\n  <button class=\"btn\" id=\"load\" type=\"button\">讀取店家<\/button>\n  <ul class=\"list\" id=\"list\" aria-busy=\"false\">\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>阿明炒飯<\/b><p>營業到 02:00．步行 3 分鐘<\/p><\/div><\/li>\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>老張水餃<\/b><p>營業到 01:00．步行 5 分鐘<\/p><\/div><\/li>\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>巷口豆花<\/b><p>營業到 00:30．步行 2 分鐘<\/p><\/div><\/li>\n  <\/ul>\n<\/main>\n"}, {"name": "CSS", "code": "/* 基本設定 */\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: \"PingFang TC\", \"Microsoft JhengHei\", \"Noto Sans TC\", sans-serif;\n  background: #f4efe4;\n  color: #2a241b;\n}\n\n.wrap { max-width: 640px; margin: 0 auto; padding: 28px 20px; }\n.btn { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 1.5px solid #2f5d50;\n       background: #fff; color: #2f5d50; cursor: pointer; }\n.list { list-style: none; padding: 0; display: grid; gap: 12px; margin-top: 18px; }\n.item { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 14px; padding: 14px; }\n.avatar { flex: 0 0 48px; height: 48px; border-radius: 50%; background: #e1a4c2; }\n.item b { display: block; font-size: 17px; }\n.item p { margin: 4px 0 0; color: #6b6355; font-size: 14px; }\n\n/* 步驟 2：讀取中 */\n.list.is-loading .avatar,\n.list.is-loading b,\n.list.is-loading p { color: transparent; background: #e9e2d6; border-radius: 8px; }\n.list.is-loading b { width: 40%; }\n.list.is-loading p { width: 70%; }\n"}], "preview": "ch14_skeleton/preview/step02.html"}, {"title": "流光：讓人知道「還在跑」", "desc": "用 200% 寬的漸層，移動 background-position，就有一道光掃過去。", "files": [{"name": "HTML", "code": "<main class=\"wrap\">\n  <h1>今晚營業的店<\/h1>\n  <button class=\"btn\" id=\"load\" type=\"button\">讀取店家<\/button>\n  <ul class=\"list\" id=\"list\" aria-busy=\"false\">\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>阿明炒飯<\/b><p>營業到 02:00．步行 3 分鐘<\/p><\/div><\/li>\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>老張水餃<\/b><p>營業到 01:00．步行 5 分鐘<\/p><\/div><\/li>\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>巷口豆花<\/b><p>營業到 00:30．步行 2 分鐘<\/p><\/div><\/li>\n  <\/ul>\n<\/main>\n"}, {"name": "CSS", "code": "/* 基本設定 */\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: \"PingFang TC\", \"Microsoft JhengHei\", \"Noto Sans TC\", sans-serif;\n  background: #f4efe4;\n  color: #2a241b;\n}\n\n.wrap { max-width: 640px; margin: 0 auto; padding: 28px 20px; }\n.btn { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 1.5px solid #2f5d50;\n       background: #fff; color: #2f5d50; cursor: pointer; }\n.list { list-style: none; padding: 0; display: grid; gap: 12px; margin-top: 18px; }\n.item { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 14px; padding: 14px; }\n.avatar { flex: 0 0 48px; height: 48px; border-radius: 50%; background: #e1a4c2; }\n.item b { display: block; font-size: 17px; }\n.item p { margin: 4px 0 0; color: #6b6355; font-size: 14px; }\n\n/* 步驟 2：讀取中 */\n.list.is-loading .avatar,\n.list.is-loading b,\n.list.is-loading p { color: transparent; background: #e9e2d6; border-radius: 8px; }\n.list.is-loading b { width: 40%; }\n.list.is-loading p { width: 70%; }\n\n/* 步驟 3：流光 */\n@keyframes shimmer { to { background-position: -200% 0; } }\n.list.is-loading .avatar,\n.list.is-loading b,\n.list.is-loading p {\n  background: linear-gradient(90deg, #e9e2d6 25%, #f6f1e8 50%, #e9e2d6 75%) 0 0 / 200% 100%;\n  animation: shimmer 1.2s linear infinite;\n}\n"}], "preview": "ch14_skeleton/preview/step03.html"}, {"title": "JS：讀取 1.5 秒後顯示", "desc": "按按鈕加上 is-loading；1.5 秒後拿掉（真實專案就是 API 回來的時候）。", "files": [{"name": "HTML", "code": "<main class=\"wrap\">\n  <h1>今晚營業的店<\/h1>\n  <button class=\"btn\" id=\"load\" type=\"button\">讀取店家<\/button>\n  <ul class=\"list\" id=\"list\" aria-busy=\"false\">\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>阿明炒飯<\/b><p>營業到 02:00．步行 3 分鐘<\/p><\/div><\/li>\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>老張水餃<\/b><p>營業到 01:00．步行 5 分鐘<\/p><\/div><\/li>\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>巷口豆花<\/b><p>營業到 00:30．步行 2 分鐘<\/p><\/div><\/li>\n  <\/ul>\n<\/main>\n"}, {"name": "CSS", "code": "/* 基本設定 */\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: \"PingFang TC\", \"Microsoft JhengHei\", \"Noto Sans TC\", sans-serif;\n  background: #f4efe4;\n  color: #2a241b;\n}\n\n.wrap { max-width: 640px; margin: 0 auto; padding: 28px 20px; }\n.btn { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 1.5px solid #2f5d50;\n       background: #fff; color: #2f5d50; cursor: pointer; }\n.list { list-style: none; padding: 0; display: grid; gap: 12px; margin-top: 18px; }\n.item { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 14px; padding: 14px; }\n.avatar { flex: 0 0 48px; height: 48px; border-radius: 50%; background: #e1a4c2; }\n.item b { display: block; font-size: 17px; }\n.item p { margin: 4px 0 0; color: #6b6355; font-size: 14px; }\n\n/* 步驟 2：讀取中 */\n.list.is-loading .avatar,\n.list.is-loading b,\n.list.is-loading p { color: transparent; background: #e9e2d6; border-radius: 8px; }\n.list.is-loading b { width: 40%; }\n.list.is-loading p { width: 70%; }\n\n/* 步驟 3：流光 */\n@keyframes shimmer { to { background-position: -200% 0; } }\n.list.is-loading .avatar,\n.list.is-loading b,\n.list.is-loading p {\n  background: linear-gradient(90deg, #e9e2d6 25%, #f6f1e8 50%, #e9e2d6 75%) 0 0 / 200% 100%;\n  animation: shimmer 1.2s linear infinite;\n}\n"}, {"name": "JS", "code": "const list = document.querySelector('#list');\nconst load = document.querySelector('#load');\n\nload.addEventListener('click', () => {\n  list.classList.add('is-loading');\n  load.disabled = true;\n  setTimeout(() => {\n    list.classList.remove('is-loading');\n    load.disabled = false;\n  }, 1500);\n});\n"}], "preview": "ch14_skeleton/preview/step04.html"}, {"title": "內容淡入", "desc": "骨架消失時，真內容淡入，不會「啪」一下跳出來。", "files": [{"name": "HTML", "code": "<main class=\"wrap\">\n  <h1>今晚營業的店<\/h1>\n  <button class=\"btn\" id=\"load\" type=\"button\">讀取店家<\/button>\n  <ul class=\"list\" id=\"list\" aria-busy=\"false\">\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>阿明炒飯<\/b><p>營業到 02:00．步行 3 分鐘<\/p><\/div><\/li>\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>老張水餃<\/b><p>營業到 01:00．步行 5 分鐘<\/p><\/div><\/li>\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>巷口豆花<\/b><p>營業到 00:30．步行 2 分鐘<\/p><\/div><\/li>\n  <\/ul>\n<\/main>\n"}, {"name": "CSS", "code": "/* 基本設定 */\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: \"PingFang TC\", \"Microsoft JhengHei\", \"Noto Sans TC\", sans-serif;\n  background: #f4efe4;\n  color: #2a241b;\n}\n\n.wrap { max-width: 640px; margin: 0 auto; padding: 28px 20px; }\n.btn { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 1.5px solid #2f5d50;\n       background: #fff; color: #2f5d50; cursor: pointer; }\n.list { list-style: none; padding: 0; display: grid; gap: 12px; margin-top: 18px; }\n.item { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 14px; padding: 14px; }\n.avatar { flex: 0 0 48px; height: 48px; border-radius: 50%; background: #e1a4c2; }\n.item b { display: block; font-size: 17px; }\n.item p { margin: 4px 0 0; color: #6b6355; font-size: 14px; }\n\n/* 步驟 2：讀取中 */\n.list.is-loading .avatar,\n.list.is-loading b,\n.list.is-loading p { color: transparent; background: #e9e2d6; border-radius: 8px; }\n.list.is-loading b { width: 40%; }\n.list.is-loading p { width: 70%; }\n\n/* 步驟 3：流光 */\n@keyframes shimmer { to { background-position: -200% 0; } }\n.list.is-loading .avatar,\n.list.is-loading b,\n.list.is-loading p {\n  background: linear-gradient(90deg, #e9e2d6 25%, #f6f1e8 50%, #e9e2d6 75%) 0 0 / 200% 100%;\n  animation: shimmer 1.2s linear infinite;\n}\n\n/* 步驟 5：真內容淡入 */\n@keyframes fadeIn { from { opacity: 0; } }\n.list:not(.is-loading) .item div { animation: fadeIn .35s ease-out; }\n"}, {"name": "JS", "code": "const list = document.querySelector('#list');\nconst load = document.querySelector('#load');\n\nload.addEventListener('click', () => {\n  list.classList.add('is-loading');\n  load.disabled = true;\n  setTimeout(() => {\n    list.classList.remove('is-loading');\n    load.disabled = false;\n  }, 1500);\n});\n"}], "preview": "ch14_skeleton/preview/step05.html"}, {"title": "aria-busy 與減少動態", "desc": "告訴螢幕報讀器「讀取中」；減少動態時不放流光，只留灰色方塊。", "files": [{"name": "HTML", "code": "<main class=\"wrap\">\n  <h1>今晚營業的店<\/h1>\n  <button class=\"btn\" id=\"load\" type=\"button\">讀取店家<\/button>\n  <ul class=\"list\" id=\"list\" aria-busy=\"false\">\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>阿明炒飯<\/b><p>營業到 02:00．步行 3 分鐘<\/p><\/div><\/li>\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>老張水餃<\/b><p>營業到 01:00．步行 5 分鐘<\/p><\/div><\/li>\n    <li class=\"item\"><span class=\"avatar\"><\/span><div><b>巷口豆花<\/b><p>營業到 00:30．步行 2 分鐘<\/p><\/div><\/li>\n  <\/ul>\n<\/main>\n"}, {"name": "CSS", "code": "/* 基本設定 */\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: \"PingFang TC\", \"Microsoft JhengHei\", \"Noto Sans TC\", sans-serif;\n  background: #f4efe4;\n  color: #2a241b;\n}\n\n.wrap { max-width: 640px; margin: 0 auto; padding: 28px 20px; }\n.btn { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 1.5px solid #2f5d50;\n       background: #fff; color: #2f5d50; cursor: pointer; }\n.list { list-style: none; padding: 0; display: grid; gap: 12px; margin-top: 18px; }\n.item { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 14px; padding: 14px; }\n.avatar { flex: 0 0 48px; height: 48px; border-radius: 50%; background: #e1a4c2; }\n.item b { display: block; font-size: 17px; }\n.item p { margin: 4px 0 0; color: #6b6355; font-size: 14px; }\n\n/* 步驟 2：讀取中 */\n.list.is-loading .avatar,\n.list.is-loading b,\n.list.is-loading p { color: transparent; background: #e9e2d6; border-radius: 8px; }\n.list.is-loading b { width: 40%; }\n.list.is-loading p { width: 70%; }\n\n/* 步驟 3：流光 */\n@keyframes shimmer { to { background-position: -200% 0; } }\n.list.is-loading .avatar,\n.list.is-loading b,\n.list.is-loading p {\n  background: linear-gradient(90deg, #e9e2d6 25%, #f6f1e8 50%, #e9e2d6 75%) 0 0 / 200% 100%;\n  animation: shimmer 1.2s linear infinite;\n}\n\n/* 步驟 5：真內容淡入 */\n@keyframes fadeIn { from { opacity: 0; } }\n.list:not(.is-loading) .item div { animation: fadeIn .35s ease-out; }\n\n/* 步驟 6 */\n@media (prefers-reduced-motion: reduce) {\n  .list.is-loading .avatar, .list.is-loading b, .list.is-loading p { animation: none; }\n}\n"}, {"name": "JS", "code": "const list = document.querySelector('#list');\nconst load = document.querySelector('#load');\n\nload.addEventListener('click', () => {\n  list.classList.add('is-loading');\n  list.setAttribute('aria-busy', 'true');   // 步驟 6：告訴螢幕報讀器「讀取中」\n  load.disabled = true;\n  setTimeout(() => {\n    list.classList.remove('is-loading');\n    list.setAttribute('aria-busy', 'false');\n    load.disabled = false;\n  }, 1500);\n});\n"}], "preview": "ch14_skeleton/preview/step06.html"}]</script>
+<script>
+const steps = JSON.parse(document.getElementById('data').textContent);
+let cur = 0, tab = 0;
+const $ = s => document.querySelector(s);
+
+function render() {
+  const st = steps[cur];
+  $('#pos').textContent = '第 ' + (cur + 1) + ' 步／共 ' + steps.length + ' 步';
+  $('#howTitle').textContent = st.title;
+  $('#howBody').textContent = st.desc;
+  $('#prev').disabled = cur === 0;
+  $('#next').disabled = cur === steps.length - 1;
+  document.querySelectorAll('#stepList button').forEach((b, i) => b.classList.toggle('active', i === cur));
+
+  if (tab >= st.files.length) tab = 0;
+  $('#tabs').innerHTML = st.files.map((f, i) =>
+    '<button data-tab="' + i + '" class="' + (i === tab ? 'on' : '') + '">' + f.name + '</button>').join('');
+  $('#tabs').querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => { tab = +b.dataset.tab; render(); });
+  });
+  $('#fname').textContent = st.files[tab].name;
+  $('#code').textContent = st.files[tab].code;
+
+  $('#preview').src = st.preview;
+  $('#ppath').textContent = st.preview;
+  $('#status').textContent = '';
+}
+
+document.querySelectorAll('#stepList button').forEach(b => {
+  b.addEventListener('click', () => { cur = +b.dataset.step - 1; tab = 0; render(); });
+});
+$('#prev').addEventListener('click', () => { if (cur > 0) { cur--; tab = 0; render(); } });
+$('#next').addEventListener('click', () => { if (cur < steps.length - 1) { cur++; tab = 0; render(); } });
+$('#reload').addEventListener('click', () => { const f = $('#preview'); f.src = f.src; });
+$('#open').addEventListener('click', () => { window.open(steps[cur].preview, '_blank', 'noopener'); });
+$('#copy').addEventListener('click', async () => {
+  const code = steps[cur].files[tab].code;
+  const name = steps[cur].files[tab].name;
+  // file:// 下沒有 navigator.clipboard，退回 execCommand
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(code);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (!ok) throw new Error('copy failed');
+    }
+    $('#status').textContent = '已複製 ' + name;
+  } catch (e) { $('#status').textContent = '複製失敗，請手動選取程式碼'; }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowLeft' && cur > 0) { cur--; tab = 0; render(); }
+  if (e.key === 'ArrowRight' && cur < steps.length - 1) { cur++; tab = 0; render(); }
+});
+render();
+</script>
+</body></html>
