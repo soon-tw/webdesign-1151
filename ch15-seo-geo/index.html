@@ -1,0 +1,1374 @@
+<!doctype html><html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SEO 與 GEO/AEO：被找到，也被引用</title><style>
+/* ===========================================================
+   CH2 簡報樣式 — soft-editorial
+   由 output/簡報建置/build.py 內嵌字型後寫入簡報檔案。
+   修改樣式請改本檔，再重跑 build.py。
+   =========================================================== */
+
+/* ===== 內嵌字型子集（離線可用；由 build.py 產生） ===== */
+
+/* ===========================================
+   1. THEME TOKENS
+   =========================================== */
+:root {
+  /* Colors */
+  --paper:        #F2EEDF;
+  --paper-2:      #ECE6D2;
+  --ink:          #2A241B;
+  --ink-soft:     #5C5345;
+  --pink:         #E1A4C2;
+  --lemon:        #D6DD63;
+  --blush:        #E8C9B6;
+  --sage:         #B7C7A8;
+  --lilac:        #C9BEDC;
+  --card:         rgba(255, 255, 255, 0.55);
+  --rule-soft:    rgba(42, 36, 27, 0.18);
+  --rule-medium:  rgba(42, 36, 27, 0.35);
+
+  /* 程式碼語法色（同一色票的加深版） */
+  --code-tag: #8C5A3C;
+  --code-attr: #6E7F45;
+  --code-str: #A64C7C;
+  --code-cmt: #8A8072;
+
+  /* Fonts — 全部內嵌，離線可用 */
+  --f-display: 'Cormorant Garamond', 'LXGW WenKai TC', 'Noto Serif TC', serif;
+  --f-body:    'Work Sans', 'Noto Serif TC', serif;
+  --f-sans:    'Work Sans', 'Noto Sans TC', sans-serif;
+  --f-code:    'JetBrains Mono', 'Noto Sans TC', monospace;
+  --f-icons:   'Material Symbols Outlined';
+
+  /* Type scale（1920×1080 stage；字級下限見 CLAUDE.md 規範） */
+  --t-display:  168px;
+  --t-chapter:  132px;
+  --t-headline: 76px;
+  --t-subhead:  48px;
+  --t-body:     38px;
+  --t-body-sm:  34px;
+  --t-code:     32px;
+  --t-min:      28px;
+  --t-eyebrow:  30px;
+
+  --pad-outer: 80px;
+  --pad-top: 60px;
+  --pad-bottom: 50px;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 0.6s;
+
+  --stage-bg: #1a1713;
+  --slide-bg: var(--paper);
+}
+
+/* ===========================================
+   2. BASE（viewport-base.css 全文強制納入）
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html,
+body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+
+.deck-stage {
+  position: absolute; left: 0; top: 0;
+  width: 1920px; height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--slide-bg, #fff);
+}
+.slide {
+  position: absolute; inset: 0;
+  width: 1920px; height: 1080px;
+  overflow: hidden;
+  display: block;
+  visibility: hidden; opacity: 0; pointer-events: none;
+  background: var(--slide-bg, #fff);
+}
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+
+@media print {
+  html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+  .deck-viewport { position: static; overflow: visible; background: #fff; }
+  .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+  .slide {
+    position: relative; display: block !important; visibility: visible !important;
+    opacity: 1 !important; pointer-events: auto !important;
+    width: 1920px; height: 1080px; break-after: page; page-break-after: always;
+  }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   3. SLIDE CHROME
+   =========================================== */
+.eyebrow {
+  position: absolute; top: var(--pad-top); left: var(--pad-outer);
+  font-family: var(--f-sans); font-size: var(--t-eyebrow); font-weight: 400;
+  color: var(--ink);
+}
+.pagedot {
+  position: absolute; top: var(--pad-top); right: var(--pad-outer);
+  font-family: var(--f-display); font-style: italic; font-size: var(--t-min);
+  color: var(--ink-soft);
+}
+.footer {
+  position: absolute; bottom: var(--pad-bottom); left: var(--pad-outer); right: var(--pad-outer);
+  display: flex; justify-content: space-between;
+  font-family: var(--f-display); font-style: italic; font-size: var(--t-min);
+  color: var(--ink-soft);
+}
+
+/* ===========================================
+   4. LAYOUT PRIMITIVES
+   =========================================== */
+.headline {
+  position: absolute; top: 128px; left: var(--pad-outer); right: var(--pad-outer);
+  font-family: var(--f-display); font-weight: 500; font-size: var(--t-headline);
+  line-height: 1.24; color: var(--ink);
+}
+.headline em { font-style: italic; font-weight: 400; color: var(--ink-soft); }
+/* 標題下方的極細分隔線（編輯排版手法，非裝飾卡片） */
+.headline::after {
+  content: ''; display: block; width: 160px; height: 1px;
+  background: var(--rule-medium); margin-top: 26px;
+}
+
+.body-split {
+  position: absolute; top: 300px; left: var(--pad-outer); right: var(--pad-outer); bottom: 112px;
+  display: grid; grid-template-columns: 44% minmax(0, 1fr); gap: 44px; align-items: start;
+}
+.body-split--even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* 範例頁：截圖給 58%，投影時字才看得清楚 */
+.body-split--shot { grid-template-columns: 58% minmax(0, 1fr); }
+.body-full {
+  position: absolute; top: 300px; left: var(--pad-outer); right: var(--pad-outer); bottom: 112px;
+  display: grid; gap: 34px; align-content: start;
+}
+
+/* 要點條列 — 單一墨色短橫線標記，不做彩色圓點循環 */
+.points { list-style: none; display: grid; gap: 24px; }
+.points li {
+  position: relative; padding-left: 40px;
+  font-family: var(--f-body); font-size: var(--t-body); line-height: 1.62; color: var(--ink);
+}
+.points li::before {
+  content: ''; position: absolute; left: 0; top: 0.74em;
+  width: 22px; height: 2px; background: var(--ink); opacity: 0.34;
+}
+.points b, .points strong { font-weight: 500; }
+.points code {
+  font-family: var(--f-code); font-size: 0.92em; color: var(--code-tag);
+  background: rgba(255,255,255,0.6); border-radius: 6px; padding: 0 8px;
+}
+
+/* ===========================================
+   5. CODE PANEL
+   =========================================== */
+.code-label {
+  display: block; margin-bottom: 14px;
+  font-family: var(--f-display); font-style: italic; font-size: var(--t-min);
+  color: var(--ink-soft);
+}
+.code {
+  font-family: var(--f-code); font-size: var(--t-code); line-height: 1.62;
+  color: var(--ink);
+  background: var(--card); border-radius: 22px;
+  padding: 38px 42px;
+  white-space: pre; overflow: hidden;
+}
+.code .tag  { color: var(--code-tag); }
+.code .attr { color: var(--code-attr); }
+.code .str  { color: var(--code-str); }
+.code .cmt  { color: var(--code-cmt); }
+.code .ok   { color: var(--code-attr); }
+.code .no   { color: var(--code-str); }
+
+/* 程式碼一律顯示原始字元：JetBrains Mono 的連字會把 <!-- 畫成箭頭、把 === 併成三條長橫線，對初學者是反效果 */
+.code, code, .keys__k, .tbl__el, .dgm .t-code, .dgm .t-mono,
+.code-pane pre, .tsjs pre {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "clig" 0, "calt" 0;
+}
+
+/* ===========================================
+   6. 推薦資源 — 編輯式出處行（無外框、無彩色邊條）
+   =========================================== */
+.res {
+  margin-top: 34px; padding-top: 18px;
+  border-top: 1px dashed var(--rule-medium);
+}
+.res__kind {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--f-sans); font-size: var(--t-min); color: var(--ink-soft);
+}
+.res__kind::before {
+  font-family: var(--f-icons); font-size: 30px; font-weight: normal;
+  font-style: normal; line-height: 1; color: var(--ink-soft);
+}
+.res__title {
+  display: block; margin-top: 8px;
+  font-family: var(--f-display); font-size: var(--t-body-sm); font-weight: 500; color: var(--ink);
+}
+.res__desc {
+  font-family: var(--f-body); font-size: 28px; line-height: 1.55;
+  color: var(--ink-soft); margin-top: 4px;
+}
+.res--card   .res__kind::before { content: "\e8e7"; }  /* bookmark */
+.res--video  .res__kind::before { content: "\e1c4"; }  /* play_circle */
+.res--mind   .res__kind::before { content: "\e97a"; }  /* account_tree */
+.res--chart  .res__kind::before { content: "\e26b"; }  /* bar_chart */
+.res--audio  .res__kind::before { content: "\f01f"; }  /* headphones */
+.res--slides .res__kind::before { content: "\e41b"; }  /* slideshow */
+.res--quiz   .res__kind::before { content: "\f04c"; }  /* quiz */
+.res--check  .res__kind::before { content: "\e2e6"; }  /* task_alt */
+
+/* ===========================================
+   7. 行內小圖示與狀態藥丸
+   =========================================== */
+.ic {
+  font-family: var(--f-icons); font-style: normal; font-weight: normal;
+  line-height: 1; vertical-align: -0.14em; display: inline-block;
+}
+.ic--warn::before  { content: "\f083"; }  /* warning */
+.ic--check::before { content: "\e2e6"; }  /* task_alt */
+.ic--no::before    { content: "\e888"; }  /* cancel */
+.ic--tip::before   { content: "\e90f"; }  /* lightbulb */
+.ic--info::before  { content: "\e88e"; }  /* info */
+
+.pill {
+  display: inline-block; border-radius: 999px; padding: 1px 18px 3px;
+  font-family: var(--f-sans); font-size: var(--t-min); color: var(--ink);
+}
+.pill--yes { background: var(--lemon); }
+.pill--no  { background: var(--pink); }
+
+/* ===========================================
+   8. 章節頁 / 封面 / 收尾
+   =========================================== */
+.chapter-num {
+  position: absolute; top: 250px; left: var(--pad-outer);
+  font-family: var(--f-display); font-style: italic; font-weight: 500;
+  font-size: 120px; color: var(--blush);
+}
+.chapter-title {
+  position: absolute; top: 400px; left: var(--pad-outer); right: var(--pad-outer);
+  font-family: var(--f-display); font-weight: 500; font-size: var(--t-chapter);
+  line-height: 1.22; color: var(--ink);
+}
+.chapter-title::after {
+  content: ''; display: block; width: 240px; height: 1px;
+  background: var(--rule-medium); margin-top: 34px;
+}
+.chapter-sub {
+  position: absolute; top: 600px; left: var(--pad-outer); right: var(--pad-outer);
+  font-family: var(--f-body); font-size: var(--t-body); color: var(--ink-soft);
+}
+
+.cover-kicker {
+  position: absolute; top: 240px; left: var(--pad-outer);
+  font-family: var(--f-display); font-style: italic; font-size: var(--t-subhead);
+  color: var(--ink-soft);
+}
+.cover-title {
+  position: absolute; top: 300px; left: var(--pad-outer); right: var(--pad-outer);
+  font-family: var(--f-display); font-weight: 500; font-size: var(--t-display);
+  line-height: 1.16; color: var(--ink);
+}
+.cover-sub {
+  position: absolute; top: 560px; left: var(--pad-outer); right: var(--pad-outer);
+  font-family: var(--f-display); font-weight: 500; font-size: 64px;
+  line-height: 1.3; color: var(--ink-soft);
+}
+.cover-swatches {
+  position: absolute; top: var(--pad-top); right: var(--pad-outer);
+  display: flex; gap: 20px;
+}
+.cover-swatches span { width: 56px; height: 56px; border-radius: 50%; display: block; }
+.cover-swatches span:nth-child(1) { background: var(--pink); }
+.cover-swatches span:nth-child(2) { background: var(--lemon); }
+.cover-swatches span:nth-child(3) { background: var(--sage); }
+
+.slide--accent { background: var(--pink); }
+.closer-title {
+  position: absolute; top: 380px; left: var(--pad-outer); right: var(--pad-outer);
+  font-family: var(--f-display); font-weight: 500; font-size: 140px;
+  line-height: 1.2; color: var(--ink);
+}
+.closer-sub {
+  position: absolute; top: 600px; left: var(--pad-outer); right: var(--pad-outer);
+  font-family: var(--f-body); font-size: var(--t-body); color: var(--ink);
+}
+
+/* ===========================================
+   9. ANIMATION
+   =========================================== */
+.reveal { opacity: 0; transform: translateY(28px);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.slide.visible .reveal { opacity: 1; transform: none; }  /* none：避免 transform 讓 position:fixed 的對話框錯位 */
+.slide.visible .reveal:nth-child(1) { transition-delay: 0.08s; }
+.slide.visible .reveal:nth-child(2) { transition-delay: 0.16s; }
+.slide.visible .reveal:nth-child(3) { transition-delay: 0.24s; }
+.slide.visible .reveal:nth-child(4) { transition-delay: 0.32s; }
+.slide.visible .reveal:nth-child(5) { transition-delay: 0.40s; }
+
+/* ===========================================
+   10. DECK CHROME（舞台外）
+   =========================================== */
+.progress {
+  position: fixed; left: 0; bottom: 0; height: 4px; width: 0;
+  background: var(--pink); z-index: 1001; transition: width 0.3s var(--ease);
+}
+.counter {
+  position: fixed; right: 18px; bottom: 14px; z-index: 1001;
+  font-family: var(--f-sans); font-size: 14px; color: rgba(242,238,223,0.7);
+}
+/* ---- 右下角換頁鈕（在 .deck-stage 內，以 1920×1080 座標定位） ---- */
+.nav-pair{position:absolute;right:var(--pad-outer);bottom:24px;z-index:50;display:flex;gap:16px}
+.nav-btn{width:72px;height:72px;padding:0;border:1px solid var(--rule-medium);border-radius:50%;
+  background:var(--paper);color:var(--ink-soft);cursor:pointer;opacity:.55;display:flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;transition:opacity .2s}
+.nav-btn:hover,.nav-btn:active{opacity:1}
+.nav-btn svg{width:40px;height:40px;fill:currentColor}
+.nav-pair .counter{position:static;align-self:center;min-width:110px;text-align:center;font-size:var(--t-min);color:var(--ink-soft)}
+.nav-pair{align-items:center}
+.pagedot,.footer .pg-dup{display:none}
+@media print{.nav-pair{display:none}}
+/* ---- 講者模式（#presenter，只在講者自己的螢幕；字級以螢幕 px 計，不受 1920×1080 下限表約束） ---- */
+body.is-presenter{background:#1d1b18;color:#f2eedf}
+.is-presenter .progress,.is-presenter .nav-pair{display:none}
+.pv{position:fixed;inset:0;display:grid;grid-template-columns:62fr 38fr;grid-template-rows:auto 1fr;gap:12px 16px;padding:12px 16px 16px;
+  font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+.pv-bar{grid-column:1/-1;display:flex;align-items:baseline;gap:28px;font-size:20px}
+.pv-count{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pv-timer{font-size:32px;font-variant-numeric:tabular-nums;cursor:pointer;color:var(--lemon,#f3e3a1)}
+.pv-clock{font-size:24px;font-variant-numeric:tabular-nums;opacity:.7}
+.pv-cur{position:relative;min-height:0}
+.pv-cur .deck-viewport{position:absolute;inset:0;background:transparent}
+.pv-side{display:flex;flex-direction:column;gap:8px;min-height:0}
+.pv-label{font-size:16px;opacity:.6}
+.pv-next{position:relative;flex:none;aspect-ratio:16/9;overflow:hidden;background:#000}
+.pv-next *{animation:none!important;transition:none!important}
+.pv-end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;color:var(--ink-soft)}
+.pv-notes{flex:1;min-height:0;overflow:auto;font-size:24px;line-height:1.65;padding-right:8px}
+.pv-notes p,.pv-notes ul,.pv-notes blockquote{margin:0 0 .7em}
+.pv-notes ul{padding-left:1.2em}
+.pv-notes blockquote{font-size:20px;opacity:.75;border-left:3px solid rgba(242,238,223,.3);padding-left:12px}
+.pv-notes code{font-family:var(--f-code);font-size:.9em}
+.pv-notes .cue{color:var(--lemon,#f3e3a1)}
+.pv-empty{opacity:.5}
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+  position: fixed; top: 16px; left: 16px; z-index: 10001;
+  font-size: 18px; line-height: 1; padding: 10px 12px; border: 0; border-radius: 12px;
+  background: var(--paper); color: var(--ink); cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--pink); outline-offset: 4px; }
+
+/* ===========================================
+   11. 補充元件（備注／步驟／雙平台快捷鍵表）
+   =========================================== */
+/* 頁尾備注：虛線細規 + 小字，用於補充說明 */
+.note {
+  margin-top: 28px; padding-top: 16px;
+  border-top: 1px dashed var(--rule-medium);
+  font-family: var(--f-body); font-size: var(--t-min); line-height: 1.6;
+  color: var(--ink-soft);
+}
+.note b { color: var(--ink); font-weight: 500; }
+.note code {
+  font-family: var(--f-code); font-size: 1em; color: var(--code-tag);
+  background: rgba(255,255,255,0.6); border-radius: 6px; padding: 0 8px;
+}
+
+/* 編號步驟：斜體羅馬數字，符合 soft-editorial 的步驟記號 */
+.steps { list-style: none; counter-reset: step; display: grid; gap: 18px; }
+.steps li {
+  position: relative; padding-left: 76px;
+  font-family: var(--f-body); font-size: var(--t-body); line-height: 1.6; color: var(--ink);
+}
+.steps li::before {
+  counter-increment: step; content: counter(step, lower-roman) ".";
+  position: absolute; left: 0; top: 0;
+  font-family: var(--f-display); font-style: italic; font-size: 32px; color: var(--ink-soft);
+}
+.steps code {
+  font-family: var(--f-code); font-size: 1em; color: var(--code-tag);
+  background: rgba(255,255,255,0.6); border-radius: 6px; padding: 0 8px;
+}
+
+/* 雙平台快速鍵表 */
+.keys { display: grid; gap: 0; }
+.keys__row {
+  display: grid; grid-template-columns: 1fr 300px 300px; gap: 18px;
+  align-items: baseline; padding: 13px 0;
+  border-bottom: 1px dashed var(--rule-soft);
+  font-size: var(--t-min);
+}
+.keys__row:last-child { border-bottom: 0; }
+.keys__row--head {
+  border-bottom: 1px solid var(--rule-medium);
+  font-family: var(--f-sans); font-size: var(--t-min); color: var(--ink-soft);
+}
+.keys__fn { font-family: var(--f-body); color: var(--ink); }
+.keys__k  { font-family: var(--f-code); font-size: var(--t-min); color: var(--code-tag); }
+
+/* 行內連結（CodePen、數位學習平台等） */
+.points a, .note a, .res__desc a, .code a {
+  color: var(--code-tag);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+/* 頁尾備注：佔用固定底槽，主體區域讓出空間 */
+.body-split--note, .body-full--note { bottom: 232px; }
+.note--bottom {
+  position: absolute; left: var(--pad-outer); right: var(--pad-outer); bottom: 120px;
+  margin: 0;
+}
+
+/* ===========================================
+   12. 內容表格（常用元素速查）
+   =========================================== */
+.tbl { display: grid; }
+.tbl__row {
+  display: grid; grid-template-columns: 420px 1fr 1.3fr; gap: 28px;
+  align-items: baseline; padding: 15px 0;
+  border-bottom: 1px dashed var(--rule-soft);
+  font-size: var(--t-body);
+}
+.tbl__row:last-child { border-bottom: 0; }
+.tbl__row--head {
+  border-bottom: 1px solid var(--rule-medium);
+  font-family: var(--f-sans); font-size: var(--t-min); color: var(--ink-soft);
+}
+.tbl__el { font-family: var(--f-code); color: var(--code-tag); }
+.tbl__use { font-family: var(--f-body); line-height: 1.45; color: var(--ink); }
+.tbl__row--head .tbl__el { color: var(--ink-soft); }
+
+/* ===========================================
+   13. 作業範例的成品截圖
+   =========================================== */
+.shot {
+  display: block; width: auto; max-width: 100%; max-height: 560px;
+  border-radius: 12px; background: #fff;
+}
+.shot-frame {
+  background: var(--card); border-radius: 22px; padding: 22px;
+  display: inline-block; max-width: 100%;
+}
+
+/* ===========================================
+   14. 內嵌圖解（語彙取自 archify：格線底、泳道標頭、
+       節點卡、語意色票、箭頭先用 marker 定義）
+       —— 只用 CSS class 上色，不寫 inline fill，
+          換主題時整組跟著變
+   =========================================== */
+.dgm { display: block; width: 100%; height: auto; }
+
+.dgm .d-grid   { fill: none; stroke: rgba(42, 36, 27, 0.07); stroke-width: 1; }
+
+/* 節點卡：一律「先遮罩、再上色」兩層，避免半透明底色讓線穿過去 */
+.dgm .d-mask   { fill: var(--paper); stroke: none; }
+.dgm .d-card   { fill: rgba(255, 255, 255, 0.72); stroke: var(--rule-medium); stroke-width: 1.5; }
+.dgm .d-margin { fill: rgba(232, 201, 182, 0.40); stroke: var(--blush); stroke-width: 2; stroke-dasharray: 9 7; }
+.dgm .d-border { fill: none; stroke: var(--ink); stroke-width: 4; }
+.dgm .d-padding{ fill: rgba(183, 199, 168, 0.45); stroke: var(--sage); stroke-width: 2; }
+.dgm .d-content{ fill: #FFFFFF; stroke: var(--rule-medium); stroke-width: 1.5; }
+.dgm .d-hot    { fill: rgba(225, 164, 194, 0.35); stroke: var(--pink); stroke-width: 2; }
+.dgm .d-cool   { fill: rgba(201, 190, 220, 0.35); stroke: var(--lilac); stroke-width: 2; }
+.dgm .d-soft   { fill: rgba(214, 221, 99, 0.32);  stroke: var(--lemon); stroke-width: 2; }
+
+/* 文字：字級已按「1920×1080 舞台的 28px 下限」放大，不沿用 archify 的 7–12px */
+.dgm .t-head { font-family: var(--f-display); font-style: italic; font-size: 30px; fill: var(--ink-soft); }
+.dgm .t-lab  { font-family: var(--f-sans);  font-size: 30px; fill: var(--ink); }
+.dgm .t-bold { font-family: var(--f-sans);  font-size: 30px; font-weight: 700; fill: var(--ink); }
+.dgm .t-code { font-family: var(--f-code);  font-size: 28px; fill: var(--code-tag); }
+.dgm .t-note { font-family: var(--f-body);  font-size: 28px; fill: var(--ink-soft); }
+.dgm .t-mono { font-family: var(--f-code);  font-size: 28px; fill: var(--ink-soft); }
+
+/* 色票小方塊（圖例用） */
+.dgm .sw-margin { fill: var(--blush); }
+.dgm .sw-border { fill: var(--ink); }
+.dgm .sw-padding{ fill: var(--sage); }
+.dgm .sw-content{ fill: #FFFFFF; stroke: var(--rule-medium); stroke-width: 1.5; }
+
+/* 流程線與箭頭（marker 在各圖的 <defs> 內定義） */
+.dgm .a-line     { fill: none; stroke: var(--ink-soft); stroke-width: 2.5; }
+.dgm .a-line-soft{ fill: none; stroke: var(--rule-medium); stroke-width: 2; }
+.dgm .d-arrowhead{ fill: var(--ink-soft); }
+
+/* 原位／預設位置的虛線殘影 */
+.dgm .d-ghost { fill: none; stroke: var(--rule-medium); stroke-width: 2; stroke-dasharray: 7 7; }
+
+/* 小標籤（狀態、勝出、標記用） */
+.dgm .d-pill   { fill: rgba(214, 221, 99, 0.55); stroke: var(--lemon); stroke-width: 1.5; }
+.dgm .d-pill-w { fill: rgba(225, 164, 194, 0.45); stroke: var(--pink); stroke-width: 1.5; }
+
+/* 面板底色（比較用的分格） */
+.dgm .d-panel  { fill: rgba(255, 255, 255, 0.55); stroke: var(--rule-soft); stroke-width: 1.5; }
+.dgm .d-slot   { fill: rgba(42, 36, 27, 0.06); stroke: var(--rule-medium); stroke-width: 1.5; }
+
+
+/* ===========================================
+   CH5 70-page JavaScript deck additions
+   =========================================== */
+.lesson-tags{position:absolute;top:60px;left:250px;right:250px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-family:var(--f-sans);font-size:28px;color:var(--ink-soft)}.lesson-tags span{border:1px solid var(--rule-soft);border-radius:999px;padding:8px 18px;background:rgba(255,255,255,.48)}.ch5-grid{position:absolute;top:265px;left:80px;right:80px;bottom:118px;display:grid;grid-template-columns:43% 57%;gap:34px;align-items:start}.visual-area{display:grid;gap:14px;align-content:start}.ch5-grid.no-visual{grid-template-columns:1fr}.ch5-copy{display:grid;gap:22px}.mini-lead{font-family:var(--f-display);font-size:42px;line-height:1.35;color:var(--ink)}.lesson-points{list-style:none;display:grid;gap:16px}.lesson-points li{position:relative;padding-left:34px;font-family:var(--f-body);font-size:34px;line-height:1.48;color:var(--ink)}.lesson-points li:before{content:'';position:absolute;left:0;top:.72em;width:18px;height:2px;background:var(--ink);opacity:.32}.lesson-links{list-style:none;display:grid;grid-template-columns:1fr;gap:12px;margin:22px 0 0;padding:0}.lesson-links--multi{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-links a{display:flex;align-items:center;gap:14px;font-family:var(--f-sans);font-size:28px;line-height:1.32;color:var(--ink);text-decoration:none;border:1.5px solid var(--rule-medium);border-radius:14px;padding:12px 20px;background:rgba(255,255,255,.62);transition:background .2s var(--ease),border-color .2s var(--ease)}.lesson-links a::before{content:'開啟';flex:0 0 auto;font-size:26px;font-weight:700;letter-spacing:1px;color:var(--paper);background:var(--ink);border-radius:999px;padding:2px 13px}.lesson-links a:hover{background:rgba(214,221,99,.4);border-color:var(--ink)}.remember{position:absolute;left:80px;right:80px;bottom:50px;border-top:1px solid var(--rule-soft);padding-top:12px;font-family:var(--f-sans);font-size:28px;color:var(--ink-soft)}.codepen-card{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:14px}.codepen-card--js{grid-template-columns:1fr}.code-pane{background:rgba(255,255,255,.72);border:1.5px solid var(--rule-medium);border-radius:18px;overflow:hidden}.code-pane.js{grid-column:1 / -1}.code-pane__hd{font-family:var(--f-display);font-style:italic;font-size:30px;line-height:1.3;padding:8px 16px;border-bottom:1px solid var(--rule-soft);display:flex;align-items:center;justify-content:space-between;gap:14px;color:var(--ink-soft)}.code-pane__tag{font-family:var(--f-sans);font-style:normal;font-size:28px;line-height:1.15;border:1.5px solid var(--rule-medium);border-radius:999px;padding:0 14px;background:rgba(214,221,99,.42);color:var(--ink)}.code-pane pre{font-family:var(--f-code);font-size:30px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px;max-height:270px;overflow:hidden}.code-pane.js pre{font-size:31px;max-height:470px}.code-pane .todo,.code-pane .code-key{background:rgba(214,221,99,.5);border-radius:4px;box-shadow:0 0 0 3px rgba(214,221,99,.5);box-decoration-break:clone;-webkit-box-decoration-break:clone}.diagram-stepper{background:rgba(255,255,255,.52);border:1px solid var(--rule-soft);border-radius:26px;padding:28px;min-height:520px;display:grid;grid-template-rows:auto 1fr auto;gap:24px}.diagram-title{font-family:var(--f-display);font-size:42px;color:var(--ink)}.diagram-flow{display:flex;align-items:center;gap:20px;justify-content:center;flex-wrap:wrap}.flow-node{min-width:185px;min-height:110px;border:1px solid var(--rule-medium);border-radius:22px;display:grid;place-items:center;text-align:center;padding:18px;font-family:var(--f-sans);font-size:30px;line-height:1.25;background:rgba(255,255,255,.44);opacity:.44;transition:transform .35s var(--ease),opacity .35s var(--ease),background .35s var(--ease)}.flow-node.is-on{opacity:1;background:rgba(214,221,99,.38)}.flow-node.is-current{transform:translateY(-8px);outline:4px solid rgba(166,76,124,.35)}.flow-arrow{font-family:var(--f-display);font-size:42px;color:var(--ink-soft)}.diagram-controls{display:flex;gap:12px;justify-content:flex-end}.diagram-controls button{font-family:var(--f-sans);font-size:24px;border:1px solid var(--rule-medium);background:rgba(255,255,255,.52);border-radius:999px;padding:8px 18px;color:var(--ink)}.visual-area.duo .diagram-stepper{min-height:0;padding:10px 18px;gap:10px;display:flex;flex-wrap:wrap;align-items:center}.visual-area.duo .diagram-title{flex:1 1 auto;font-size:32px}.visual-area.duo .diagram-controls{flex:0 0 auto}.visual-area.duo .diagram-controls button{font-size:20px;padding:5px 12px}.visual-area.duo .diagram-flow{flex:1 1 100%;gap:12px}.visual-area.duo .flow-node{min-width:145px;min-height:84px;font-size:25px;padding:10px}.visual-area.duo .flow-arrow{font-size:34px}.visual-area.has-code:not(.ex){align-self:stretch;display:flex;flex-direction:column;gap:14px}.visual-area.has-code:not(.ex) .codepen-card{flex:1 1 auto;min-height:0}.visual-area.has-code:not(.ex) .code-pane{display:flex;flex-direction:column;min-height:0}.visual-area.has-code:not(.ex) .code-pane pre{flex:1 1 auto;min-height:0;max-height:none}.visual-area.has-code:not(.ex):not(.duo) .code-pane pre{display:flex;align-items:center;font-size:34px}.code-pane pre .code-body{display:block;width:100%}.visual-area.has-code:not(.ex) .diagram-stepper{flex:0 0 auto}.visual-area.duo .code-pane pre{font-size:34px}.visual-area.ex .code-pane pre{font-size:30px;line-height:1.45;max-height:250px}.visual-area.ex .code-pane.js pre{font-size:32px;max-height:320px}.slide--cover .cover-title{font-family:var(--f-display);font-size:134px;line-height:1.02;position:absolute;left:90px;right:90px;top:270px}.slide--cover .cover-sub{font-family:var(--f-body);font-size:46px;position:absolute;left:90px;right:90px;top:575px}.cover-kicker{position:absolute;left:90px;top:150px;font-family:var(--f-sans);font-size:32px;color:var(--ink-soft)}@media (prefers-reduced-motion: reduce){.flow-node{transition:none}.flow-node.is-current{transform:none}}
+
+
+/* ===========================================
+   CH5 rich diagram additions
+   =========================================== */
+.diagram-stepper.rich{min-height:0;padding:18px 20px;gap:12px}
+.diagram-stepper.rich .diagram-title{font-size:36px}
+.diagram-stepper.rich .dgm{width:100%;height:auto;max-height:529px}
+.dgm .dstep{opacity:0;transform:translateY(14px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.dgm .dstep.is-on{opacity:1;transform:translateY(0)}
+.dgm .d-ring{opacity:0;fill:none;stroke:var(--pink);stroke-width:3;transition:opacity .3s var(--ease)}
+.dgm .dstep.is-current .d-ring{opacity:1;animation:dgmPulse 1.6s ease-in-out infinite}
+.dgm .dstep.is-on .a-line{stroke-dasharray:10 8;animation:dgmFlow 1.1s linear infinite}
+.dgm .d-cursor{fill:var(--ink);stroke:#fff;stroke-width:1.5}
+.dgm .d-dim{opacity:.42}
+.dgm .d-x{fill:none;stroke:var(--pink);stroke-width:6;stroke-linecap:round}
+.dgm .d-ripple{fill:none;stroke:var(--pink);stroke-width:2;opacity:.55;transform-box:fill-box;transform-origin:center;animation:dgmRipple 1.8s ease-out infinite}
+.dgm .d-ripple2{animation-delay:.4s;opacity:.3}
+/* duo 頁：圖解只佔一條窄帶，需與上方 code 卡共用 697px 預算，故收緊留白與標題行高 */
+.visual-area.duo .diagram-stepper.rich{padding:6px 18px;gap:6px}
+.visual-area.duo .diagram-stepper.rich .diagram-title{font-size:32px;line-height:1.2}
+.visual-area.duo .diagram-stepper.rich .dgm{max-height:122px}
+.dgm-dialog{position:fixed;inset:0;display:none;place-items:center;background:rgba(42,36,27,.34);z-index:30}
+.diagram-stepper.rich.is-dialog .dgm-dialog{display:grid}
+.dgm-dialog__card{width:1280px;max-height:820px;overflow:auto;background:var(--paper);border:1px solid var(--rule-medium);border-radius:28px;padding:38px 46px;box-shadow:0 26px 64px rgba(42,36,27,.3)}
+.dgm-dialog__hd{display:flex;justify-content:space-between;align-items:center;gap:24px;border-bottom:1px solid var(--rule-soft);padding-bottom:18px;margin-bottom:24px;font-family:var(--f-display);font-size:46px;color:var(--ink)}
+.dgm-dialog__hd button{font-family:var(--f-sans);font-size:26px;border:1px solid var(--rule-medium);background:rgba(255,255,255,.6);border-radius:999px;padding:8px 22px;color:var(--ink);cursor:pointer}
+.dgm-dialog__body{display:grid;grid-template-columns:1fr 1fr;gap:28px 44px}
+.dgm-dialog__sec{display:grid;gap:10px;align-content:start}
+.dgm-dialog__h{margin:0;font-family:var(--f-sans);font-size:32px;font-weight:700;color:var(--ink)}
+.dgm-dialog__sec ul{list-style:none;display:grid;gap:8px;margin:0;padding:0}
+.dgm-dialog__sec li{position:relative;padding-left:28px;font-family:var(--f-body);font-size:28px;line-height:1.42;color:var(--ink-soft)}
+.dgm-dialog__sec li:before{content:'';position:absolute;left:0;top:.72em;width:14px;height:2px;background:var(--ink);opacity:.35}
+@keyframes dgmPulse{0%,100%{opacity:.9}50%{opacity:.3}}
+@keyframes dgmFlow{to{stroke-dashoffset:-36}}
+@keyframes dgmRipple{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dgm .dstep{transition:none;transform:none}.dgm .dstep.is-on{opacity:1}.dgm .dstep.is-current .d-ring,.dgm .dstep.is-on .a-line,.dgm .d-ripple{animation:none}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ===========================================
+   CH6 additions
+   =========================================== */
+/* 固定單列高度，避免視覺欄隨內容長高而溢出 697px 預算 */
+.ch5-grid.ch6-grid{grid-template-rows:minmax(0,1fr)}
+.ch5-grid.ch6-grid>.visual-area{min-height:0;align-self:stretch}
+.ch5-grid.ch6-grid.tsjs-grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:16px}
+
+/* 程式碼卡：CH6 統一 32px（符合字級下限），收緊留白以容納較長片段 */
+.ch5-grid.ch6-grid .code-pane__hd{font-size:28px;padding:6px 16px}
+.ch5-grid.ch6-grid .code-pane pre{font-size:32px;line-height:1.4;padding:12px 16px}
+.ch5-grid.ch6-grid .visual-area.has-code:not(.ex):not(.duo) .code-pane pre{display:flex;align-items:center;font-size:32px;line-height:1.35}
+.ch5-grid.ch6-grid .visual-area.duo .code-pane pre{font-size:32px;line-height:1.35}
+
+/* duo 圖解窄帶再收緊，讓程式碼卡有更多高度 */
+.ch5-grid.ch6-grid .visual-area.duo .diagram-stepper.rich{padding:6px 18px;gap:4px}
+.ch5-grid.ch6-grid .visual-area.duo .diagram-stepper.rich .diagram-title{font-size:28px;line-height:1.15}
+.ch5-grid.ch6-grid .visual-area.duo .diagram-stepper.rich .dgm{max-height:100px}
+.ch5-grid.ch6-grid .visual-area.duo .diagram-controls button{font-size:20px;padding:4px 10px}
+
+/* TS / JS 並排對照 */
+.tsjs{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-content:start}
+.tsjs__col{border:1.5px solid var(--rule-medium);border-radius:14px;background:rgba(255,255,255,.72);overflow:hidden}
+.tsjs__hd{padding:6px 16px;border-bottom:1px solid var(--rule-soft)}
+.tsjs__pill{font-family:var(--f-sans);font-size:30px;font-weight:700;color:var(--ink)}
+.tsjs__col--js .tsjs__pill{color:var(--ink-soft)}
+.tsjs pre{margin:0;padding:12px 18px;font-family:var(--f-code);font-size:32px;line-height:1.42;white-space:pre-wrap;color:var(--ink)}
+.tsjs__note{grid-column:1/-1;font-size:30px;line-height:1.4;color:var(--ink-soft);border-left:4px solid var(--pink);padding-left:16px;margin:4px 0 0}
+.visual-area.tsjs-area{align-content:start;align-self:start}
+
+/* --- diagram autoplay（CH5／CH6 共用；deck.css 由 build.py 注入每一份簡報） --- */
+.diagram-controls [data-diagram-action="toggle"]{min-width:104px}
+.diagram-stepper.is-paused .diagram-controls [data-diagram-action="toggle"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.diagram-stepper.is-paused .dgm{opacity:.82}
+.ch5-grid.ch6-grid .visual-area.duo .diagram-controls{gap:8px}
+.ch5-grid.ch6-grid .visual-area.duo .diagram-controls button{font-size:20px;padding:4px 9px}
+
+/* ===========================================
+   CH9 additions
+   =========================================== */
+/* 與 CH6 同型的固定列高，避免視覺欄把 grid 撐高 */
+.ch5-grid.ch9-grid{grid-template-rows:minmax(0,1fr)}
+.ch5-grid.ch9-grid>.visual-area{min-height:0;align-self:stretch}
+/* 圖解不 letterbox：viewBox 高 ≤470，容器寬約 984 → 縮放 1.05，字級不低於 30px */
+.ch5-grid.ch9-grid .diagram-stepper.rich .dgm{max-height:500px}
+
+/* 說明卡（句型、範例骨架、可以／不可以） */
+.panel{background:rgba(255,255,255,.62);border:1.5px solid var(--rule-soft);border-radius:22px;padding:24px 28px}
+.panel__hd{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--rule-soft);
+  font-family:var(--f-display);font-size:34px;color:var(--ink-soft)}
+.panel p{margin:0 0 12px;font-family:var(--f-body);font-size:30px;line-height:1.5;color:var(--ink)}
+.panel p:last-child{margin-bottom:0}
+.panel b{font-weight:500}
+.panel ul{list-style:none;display:grid;gap:10px;margin:0;padding:0}
+.panel li{position:relative;padding-left:34px;font-family:var(--f-body);font-size:30px;line-height:1.45;color:var(--ink)}
+.panel li::before{content:'';position:absolute;left:0;top:.72em;width:16px;height:2px;background:var(--ink);opacity:.32}
+
+/* 兩欄對照卡 */
+.ch9-two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+
+/* 窄欄用的小鍵值表（範例骨架） */
+.ktbl{display:grid;margin-top:6px}
+.ktbl__row{display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px;
+  padding:11px 0;border-bottom:1px dashed var(--rule-soft)}
+.ktbl__row:last-child{border-bottom:0}
+.ktbl__k{font-family:var(--f-sans);font-size:28px;line-height:1.4;color:var(--ink-soft)}
+.ktbl__v{font-family:var(--f-body);font-size:30px;line-height:1.4;color:var(--ink)}
+
+/* 全寬表格（規格表、技術選型、評分規準） */
+.ch9-tbl{display:grid}
+.ch9-tbl__row{display:grid;grid-template-columns:var(--cols);gap:26px;align-items:baseline;
+  padding:13px 0;border-bottom:1px dashed var(--rule-soft);
+  font-family:var(--f-body);font-size:38px;line-height:1.42;color:var(--ink)}
+.ch9-tbl__row:last-child{border-bottom:0}
+.ch9-tbl__row>span:first-child{font-family:var(--f-sans);font-size:30px;color:var(--ink-soft)}
+.ch9-tbl__row--head{border-bottom:1px solid var(--rule-medium);font-family:var(--f-sans);font-size:28px;color:var(--ink-soft)}
+.ch9-tbl__row--head>span:first-child{font-size:28px}
+
+/* 兩欄檢查清單 */
+.ch9-chk{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 44px;margin:0;padding:0}
+.ch9-chk li{position:relative;padding-left:52px;font-family:var(--f-body);font-size:34px;line-height:1.4;color:var(--ink)}
+.ch9-chk li::before{content:"\e2e6";font-family:var(--f-icons);font-size:34px;line-height:1;
+  position:absolute;left:0;top:4px;color:var(--ink-soft)}
+
+
+/* ===========================================
+   CH7 additions
+   =========================================== */
+/* 圖解頁：viewBox 最高 460，容器寬約 984 → 縮放 1.047，不 letterbox */
+.ch5-grid.ch6-grid .visual-area > .diagram-stepper.rich .dgm { max-height: 500px; }
+.ch5-grid.ch6-grid .visual-area > .diagram-stepper.rich { padding: 20px 24px; }
+
+/* 程式碼頁：片段較短，讓卡片撐滿視覺欄並垂直居中 */
+.ch5-grid.ch6-grid .visual-area.has-code .code-pane pre { font-size: 32px; line-height: 1.45; }
+
+/* p38 Demo：HTML 與 TypeScript 並排，左看操作、右看資料來源與 computed */
+.codepen-card--demo { grid-template-columns: 1.15fr .85fr; grid-template-rows: minmax(0,1fr); gap: 18px; }
+.codepen-card--demo .code-pane { min-width: 0; }
+.codepen-card--demo .code-pane.js { grid-column: auto; }
+.codepen-card--demo .code-pane pre { display: block !important; align-items: initial !important; overflow-y: auto; }
+
+/* p32：Meal 型別＋三筆資料較長，固定可視高度並允許垂直捲動查看全文 */
+.codepen-card--scroll .code-pane pre {
+  display: block !important;
+  max-height: 330px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  align-items: initial !important;
+}
+
+/* 練習頁：驗收卡 + 開啟連結 */
+.ch7-ex { display: grid; gap: 22px; align-content: start; }
+.ch7-ex .panel { background: rgba(255,255,255,.62); border: 1.5px solid var(--rule-soft);
+  border-radius: 22px; padding: 22px 26px; }
+.ch7-ex .panel__hd { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rule-soft);
+  font-family: var(--f-display); font-size: 34px; color: var(--ink-soft); }
+.ch7-ex .ch9-chk { grid-template-columns: 1fr; gap: 10px; }
+.ch7-ex .ch9-chk li { font-size: 32px; padding-left: 46px; }
+.ch7-ex .lesson-links { margin: 0; }
+
+/* 每週精選｜AI × 前端：沿用 W06 熱門週報的「截圖＋分析」語彙 */
+.showcase-split { align-items: start; }
+.showcase-split .shot-frame { background: var(--card); border-radius: 22px; padding: 16px; display: block; }
+.showcase-split .shot { width: 100%; max-height: 525px; object-fit: contain; border-radius: 12px; }
+.showcase-points { gap: 12px; }
+.showcase-points li { font-size: 29px; line-height: 1.42; }
+.showcase-points--rel li { font-size: 27px; }
+.showcase-split .mini-lead { font-size: 34px; margin-top: 14px; }
+.showcase-split .note { font-family: var(--f-body); font-size: 25px; line-height: 1.35; margin-top: 12px; }
+.showcase-split .note a { color: var(--ink); font-weight: 600; }
+.showcase-tech { margin-top: 14px; padding: 14px 18px; border: 1.5px solid var(--rule-medium); border-radius: 16px; background: rgba(214,221,99,.18); }
+.showcase-tech__hd { margin: 0 0 8px; font-family: var(--f-sans); font-size: 25px; font-weight: 700; color: var(--ink); }
+.showcase-tech ul { list-style: none; display: grid; gap: 5px; margin: 0; padding: 0; }
+.showcase-tech li { position: relative; padding-left: 22px; font-family: var(--f-body); font-size: 25px; line-height: 1.35; color: var(--ink-soft); }
+.showcase-tech li::before { content: ''; position: absolute; left: 0; top: .72em; width: 12px; height: 2px; background: var(--ink); opacity: .34; }
+
+/* 仿作頁：Prompt 與工時各佔一欄，避免整段文字塞進案例頁 */
+.showcase-build-grid { position: absolute; top: 300px; left: 80px; right: 80px; bottom: 116px; display: grid; grid-template-columns: 1.22fr .78fr; gap: 32px; align-items: stretch; }
+.showcase-prompt { height: 610px; margin: 0; padding: 24px 28px; overflow-y: auto; white-space: pre-wrap; font-family: var(--f-code); font-size: 27px; line-height: 1.48; color: var(--ink); background: rgba(255,255,255,.72); border: 1.5px solid var(--rule-medium); border-radius: 20px; }
+.showcase-build-grid .mini-lead { margin: 0 0 18px; font-size: 38px; }
+.showcase-hours { display: grid; border-top: 1px solid var(--rule-medium); }
+.showcase-hours__row { display: grid; grid-template-columns: 1.05fr .65fr 1.2fr; gap: 14px; align-items: baseline; padding: 18px 0; border-bottom: 1px dashed var(--rule-soft); font-family: var(--f-body); font-size: 27px; line-height: 1.38; }
+.showcase-hours__row b { font-family: var(--f-sans); font-size: 30px; white-space: nowrap; }
+.showcase-hours__row span:last-child { color: var(--ink-soft); }
+.showcase-hours__note { margin: 22px 0 0; padding: 16px 18px; border-left: 4px solid var(--pink); font-family: var(--f-body); font-size: 26px; line-height: 1.45; color: var(--ink-soft); background: rgba(255,255,255,.46); }
+.showcase-outro { gap: 22px; }
+.showcase-outro .tbl__row { padding: 12px 0; font-size: 31px; }
+.showcase-outro .tbl__row--head { font-size: 26px; }
+.showcase-outro .points { gap: 12px; }
+.showcase-outro .points li { font-size: 30px; line-height: 1.42; }
+
+
+/* ===========================================
+   CH7 additions
+   =========================================== */
+/* 圖解頁：viewBox 最高 460，容器寬約 984 → 縮放 1.047，不 letterbox */
+.ch5-grid.ch6-grid .visual-area > .diagram-stepper.rich .dgm { max-height: 500px; }
+.ch5-grid.ch6-grid .visual-area > .diagram-stepper.rich { padding: 20px 24px; }
+
+/* 程式碼頁：片段較短，讓卡片撐滿視覺欄並垂直居中 */
+.ch5-grid.ch6-grid .visual-area.has-code .code-pane pre { font-size: 32px; line-height: 1.45; }
+
+/* p38 Demo：HTML 與 TypeScript 並排，左看操作、右看資料來源與 computed */
+.codepen-card--demo { grid-template-columns: 1.15fr .85fr; grid-template-rows: minmax(0,1fr); gap: 18px; }
+.codepen-card--demo .code-pane { min-width: 0; }
+.codepen-card--demo .code-pane.js { grid-column: auto; }
+.codepen-card--demo .code-pane pre { display: block !important; align-items: initial !important; overflow-y: auto; }
+
+/* p32：Meal 型別＋三筆資料較長，固定可視高度並允許垂直捲動查看全文 */
+.codepen-card--scroll .code-pane pre {
+  display: block !important;
+  max-height: 330px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  align-items: initial !important;
+}
+
+/* 練習頁：驗收卡 + 開啟連結 */
+.ch7-ex { display: grid; gap: 22px; align-content: start; }
+.ch7-ex .panel { background: rgba(255,255,255,.62); border: 1.5px solid var(--rule-soft);
+  border-radius: 22px; padding: 22px 26px; }
+.ch7-ex .panel__hd { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rule-soft);
+  font-family: var(--f-display); font-size: 34px; color: var(--ink-soft); }
+.ch7-ex .ch9-chk { grid-template-columns: 1fr; gap: 10px; }
+.ch7-ex .ch9-chk li { font-size: 32px; padding-left: 46px; }
+.ch7-ex .lesson-links { margin: 0; }
+
+/* 每週精選｜AI × 前端：沿用 W06 熱門週報的「截圖＋分析」語彙 */
+.showcase-split { align-items: start; }
+.showcase-split .shot-frame { background: var(--card); border-radius: 22px; padding: 16px; display: block; }
+.showcase-split .shot { width: 100%; max-height: 525px; object-fit: contain; border-radius: 12px; }
+.showcase-points { gap: 12px; }
+.showcase-points li { font-size: 29px; line-height: 1.42; }
+.showcase-points--rel li { font-size: 27px; }
+.showcase-split .mini-lead { font-size: 34px; margin-top: 14px; }
+.showcase-split .note { font-family: var(--f-body); font-size: 25px; line-height: 1.35; margin-top: 12px; }
+.showcase-split .note a { color: var(--ink); font-weight: 600; }
+.showcase-tech { margin-top: 14px; padding: 14px 18px; border: 1.5px solid var(--rule-medium); border-radius: 16px; background: rgba(214,221,99,.18); }
+.showcase-tech__hd { margin: 0 0 8px; font-family: var(--f-sans); font-size: 25px; font-weight: 700; color: var(--ink); }
+.showcase-tech ul { list-style: none; display: grid; gap: 5px; margin: 0; padding: 0; }
+.showcase-tech li { position: relative; padding-left: 22px; font-family: var(--f-body); font-size: 25px; line-height: 1.35; color: var(--ink-soft); }
+.showcase-tech li::before { content: ''; position: absolute; left: 0; top: .72em; width: 12px; height: 2px; background: var(--ink); opacity: .34; }
+
+/* 仿作頁：Prompt 與工時各佔一欄，避免整段文字塞進案例頁 */
+.showcase-build-grid { position: absolute; top: 300px; left: 80px; right: 80px; bottom: 116px; display: grid; grid-template-columns: 1.22fr .78fr; gap: 32px; align-items: stretch; }
+.showcase-prompt { height: 610px; margin: 0; padding: 24px 28px; overflow-y: auto; white-space: pre-wrap; font-family: var(--f-code); font-size: 27px; line-height: 1.48; color: var(--ink); background: rgba(255,255,255,.72); border: 1.5px solid var(--rule-medium); border-radius: 20px; }
+.showcase-build-grid .mini-lead { margin: 0 0 18px; font-size: 38px; }
+.showcase-hours { display: grid; border-top: 1px solid var(--rule-medium); }
+.showcase-hours__row { display: grid; grid-template-columns: 1.05fr .65fr 1.2fr; gap: 14px; align-items: baseline; padding: 18px 0; border-bottom: 1px dashed var(--rule-soft); font-family: var(--f-body); font-size: 27px; line-height: 1.38; }
+.showcase-hours__row b { font-family: var(--f-sans); font-size: 30px; white-space: nowrap; }
+.showcase-hours__row span:last-child { color: var(--ink-soft); }
+.showcase-hours__note { margin: 22px 0 0; padding: 16px 18px; border-left: 4px solid var(--pink); font-family: var(--f-body); font-size: 26px; line-height: 1.45; color: var(--ink-soft); background: rgba(255,255,255,.46); }
+.showcase-outro { gap: 22px; }
+.showcase-outro .tbl__row { padding: 12px 0; font-size: 31px; }
+.showcase-outro .tbl__row--head { font-size: 26px; }
+.showcase-outro .points { gap: 12px; }
+.showcase-outro .points li { font-size: 30px; line-height: 1.42; }
+
+/* 真實成品截圖 */
+.shot { margin: 0; border: 1.5px solid var(--rule-medium); border-radius: 18px;
+  overflow: hidden; background: #fff; box-shadow: 0 14px 34px rgba(42,36,27,.14); }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { font-family: var(--f-sans); font-size: 28px; line-height: 1.35;
+  padding: 10px 18px; color: var(--ink-soft); border-top: 1px solid var(--rule-soft); }
+.shots3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-content: start; }
+.shots3 .shot { border-radius: 14px; }
+.ch7-exgrid { grid-template-columns: 50% 50%; }
+/* 圖解頁：圖解在視覺欄內垂直居中，避免下方留一大片空白 */
+.visual-area > .diagram-stepper.rich { align-self: center; }
+.ch7-exgrid .visual-area { align-self: start; }
+
+/* 封面：左文字、右成品截圖 */
+.slide--cover.has-shot .cover-title { right: auto; width: 880px; font-size: 104px; line-height: 1.16; }
+.slide--cover.has-shot .cover-sub { right: auto; width: 820px; top: 650px; font-size: 38px; }
+.cover-shot { position: absolute; right: 80px; top: 210px; width: 780px; margin: 0;
+  border-radius: 22px; overflow: hidden; border: 1.5px solid var(--rule-medium);
+  box-shadow: 0 24px 60px rgba(42,36,27,.20); background: #fff; }
+.cover-shot img { display: block; width: 100%; height: auto; }
+
+
+/* ===========================================
+   CH8 additions
+   =========================================== */
+.ch5-grid.ch6-grid .visual-area > .diagram-stepper.rich .dgm { max-height: 500px; }
+.ch5-grid.ch6-grid .visual-area > .diagram-stepper.rich { padding: 20px 24px; }
+.visual-area > .diagram-stepper.rich { align-self: center; }
+/* ===== Showcase additions (make_showcase.py) ===== */
+
+/* ===========================================
+   Showcase additions（AI 熱門週報，make_showcase.py 維護）
+   =========================================== */
+.showcase-split { align-items: start; }
+.showcase-points { gap: 18px; }
+.showcase-points li { font-size: 30px; line-height: 1.5; }
+.showcase-split .shot { max-height: 540px; }
+.showcase-split .shot-frame { padding: 16px; }
+.showcase-split .note { font-size: 27px; margin-top: 14px; }
+.showcase-split .mini-lead { margin-top: 20px; }
+.showcase-split .tbl__row { font-size: 28px; }
+/* 收尾頁：表格＋三條要點，壓縮間距避免頂到 footer */
+.showcase-outro { gap: 26px; }
+.showcase-outro .tbl__row { padding: 11px 0; }
+.showcase-outro .points { gap: 16px; }
+.showcase-outro .points li { font-size: 30px; line-height: 1.5; }
+
+/* ===========================================
+   CH12 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+
+/* ===========================================
+   CH13 additions
+   =========================================== */
+.bw{margin:0;border:1.5px solid var(--rule-medium);border-radius:18px;overflow:hidden;background:#fff}
+.bw__bar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(42,36,27,.06);border-bottom:1px solid var(--rule-soft);
+  font-family:var(--f-code);font-size:28px;color:var(--ink-soft);white-space:nowrap;overflow:hidden}
+.bw__bar::before{content:'';flex:0 0 52px;height:14px;background:radial-gradient(circle,#d6cbbb 6px,transparent 7px) 0 0/18px 14px repeat-x}
+.bw img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;object-position:top}
+.bw figcaption{padding:10px 18px;font-family:var(--f-sans);font-size:28px;color:var(--ink-soft);border-top:1px solid var(--rule-soft)}
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+
+/* ===========================================
+   CH14 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+.ux-grid .ux-two .shot img{max-height:300px}
+.ux-grid .shot-s .shot img{max-height:330px}
+
+/* ===========================================
+   CH15 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+.ux-grid .ux-two .shot img{max-height:320px}
+.ch5-grid.ux-grid .shot.shot--fit img{max-height:500px;object-fit:contain}
+.ch5-grid.ux-grid .shot.shot--short img{max-height:230px}
+
+/* ===========================================
+   CH16 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+
+/* ===========================================
+   CH17 additions
+   =========================================== */
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+
+/* ===========================================
+   CH13A additions
+   =========================================== */
+.bw{margin:0;border:1.5px solid var(--rule-medium);border-radius:18px;overflow:hidden;background:#fff}
+.bw__bar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(42,36,27,.06);border-bottom:1px solid var(--rule-soft);
+  font-family:var(--f-code);font-size:28px;color:var(--ink-soft);white-space:nowrap;overflow:hidden}
+.bw__bar::before{content:'';flex:0 0 52px;height:14px;background:radial-gradient(circle,#d6cbbb 6px,transparent 7px) 0 0/18px 14px repeat-x}
+.bw img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;object-position:top}
+.bw figcaption{padding:10px 18px;font-family:var(--f-sans);font-size:28px;color:var(--ink-soft);border-top:1px solid var(--rule-soft)}
+.ux-grid .shot img{height:auto;max-height:470px;object-fit:cover;object-position:top}
+.ux-grid .shot + .lesson-links{margin-top:0}
+.ux-grid .shot--wide img{height:400px;object-fit:cover;object-position:top}
+
+/* ===========================================
+   CH18 additions
+   =========================================== */
+.ch18-shot .shot img{max-height:500px;object-fit:contain}
+
+/* ===========================================
+   UX additions
+   =========================================== */
+.ch5-grid.ux-grid{grid-template-rows:minmax(0,1fr)}
+.ch5-grid.ux-grid>.visual-area{min-height:0;align-self:stretch;align-content:start}
+.ux-grid .ch5-copy{align-content:start;min-height:0}
+@media print{.progress,.counter{display:none!important}}
+.ux-grid .mini-lead{font-size:42px;line-height:1.35}
+.ux-grid .lesson-points{gap:12px}
+.ux-grid .lesson-points li{font-size:36px;line-height:1.42}
+
+.panel{background:rgba(255,255,255,.62);border:1.5px solid var(--rule-soft);border-radius:22px;padding:20px 26px}
+.panel__hd{margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule-soft);
+  font-family:var(--f-display);font-size:36px;color:var(--ink-soft)}
+.panel p{margin:0 0 10px;font-family:var(--f-body);font-size:32px;line-height:1.45;color:var(--ink)}
+.panel p:last-child{margin-bottom:0}
+.panel b{font-weight:500}
+.panel ul{list-style:none;display:grid;gap:8px;margin:0;padding:0}
+.panel li{position:relative;padding-left:30px;font-family:var(--f-body);font-size:32px;line-height:1.4;color:var(--ink)}
+.panel li::before{content:'';position:absolute;left:0;top:.72em;width:16px;height:2px;background:var(--ink);opacity:.32}
+.panel code,.ux-tbl code,.lesson-points code,.ktbl code{font-family:var(--f-code);font-size:1em;background:rgba(42,36,27,.07);border-radius:6px;padding:0 6px}
+
+.ux-two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.ux-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.ux-three .panel{padding:18px 20px}
+.ux-three .panel li,.ux-three .panel p{font-size:31px}
+.ux-three .panel__hd{font-size:32px}
+
+.ktbl{display:grid;margin-top:4px}
+.ktbl__row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;padding:10px 0;border-bottom:1px dashed var(--rule-soft)}
+.ktbl__row:last-child{border-bottom:0}
+.ktbl__k{font-family:var(--f-sans);font-size:28px;line-height:1.4;color:var(--ink-soft)}
+.ktbl__v{font-family:var(--f-body);font-size:32px;line-height:1.4;color:var(--ink)}
+
+.ux-tbl{display:grid}
+.ux-tbl__row{display:grid;grid-template-columns:var(--cols);gap:22px;align-items:baseline;padding:11px 0;
+  border-bottom:1px dashed var(--rule-soft);font-family:var(--f-body);font-size:34px;line-height:1.38;color:var(--ink)}
+.ux-tbl__row:last-child{border-bottom:0}
+.ux-tbl__row>span:first-child{font-family:var(--f-sans);font-size:30px;color:var(--ink-soft)}
+.ux-tbl__row--head{border-bottom:1px solid var(--rule-medium);font-family:var(--f-sans);font-size:28px;color:var(--ink-soft)}
+.ux-tbl__row--head>span:first-child{font-size:28px}
+.ux-tbl--s .ux-tbl__row{font-size:32px;padding:9px 0}
+.ux-tbl--s .ux-tbl__row>span:first-child{font-size:29px}
+
+.ux-chk{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;margin:0;padding:0}
+.ux-chk li{position:relative;padding-left:48px;font-family:var(--f-body);font-size:34px;line-height:1.4;color:var(--ink)}
+.ux-chk li::before{content:"\e2e6";font-family:var(--f-icons);font-size:32px;line-height:1;position:absolute;left:0;top:4px;color:var(--ink-soft)}
+
+.ux-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px}
+.ux-step{display:grid;gap:8px;align-content:start;background:rgba(255,255,255,.62);border:1.5px solid var(--rule-soft);border-radius:20px;padding:18px 20px;font-family:var(--f-body);font-size:31px;line-height:1.38}
+.ux-step b{font-family:var(--f-sans);font-size:33px;font-weight:700}
+.ux-step__n{font-family:var(--f-display);font-style:italic;font-size:40px;color:var(--ink-soft)}
+
+.ux-cmp{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.ux-cmp__side{background:rgba(255,255,255,.55);border:1.5px solid var(--rule-soft);border-radius:22px;padding:16px 20px;display:grid;gap:12px;align-content:start}
+.ux-cmp__side--bad{border-color:rgba(225,164,194,.9)}
+.ux-cmp__side--good{border-color:rgba(160,172,40,.85)}
+.ux-cmp__hd{margin:0;font-family:var(--f-display);font-size:34px;color:var(--ink);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ux-tag{font-family:var(--f-sans);font-size:28px;border-radius:999px;padding:0 16px;color:var(--ink)}
+.ux-tag--bad{background:var(--pink)}.ux-tag--good{background:var(--lemon)}
+.ux-cmp ul{list-style:none;display:grid;gap:6px;margin:0;padding:0}
+.ux-cmp li{position:relative;padding-left:26px;font-family:var(--f-body);font-size:31px;line-height:1.38;color:var(--ink)}
+.ux-cmp li::before{content:'';position:absolute;left:0;top:.72em;width:14px;height:2px;background:var(--ink);opacity:.35}
+
+/* 示意畫面 mock：純 CSS 還原介面，字級仍守 28px 下限 */
+.mk{background:#fff;border:1.5px solid var(--rule-medium);border-radius:18px;padding:16px 18px;display:grid;gap:12px;
+  font-family:var(--f-sans);font-size:28px;line-height:1.3;color:var(--ink)}
+.mk-line{margin:0;font-family:var(--f-sans);font-size:28px;line-height:1.35}
+.mk-line.dim{color:var(--ink-soft)}.mk-line.big{font-size:34px;font-weight:700}.mk-line.tiny{font-size:28px;color:#9a9185}
+.mk-line.red{color:#A64C7C}.mk-line.grn{color:#6E7F45}
+.mk-btn{display:inline-block;border-radius:999px;padding:4px 22px;font-family:var(--f-sans);font-size:28px;line-height:1.3;border:1.5px solid var(--ink)}
+.mk-btn--fill{background:var(--ink);color:var(--paper)}
+.mk-btn--tonal{background:var(--lilac);border-color:var(--lilac)}
+.mk-btn.mk-btn--danger{background:#B5453A;border-color:#B5453A;color:#fff}
+.mk-btn--out{background:transparent}
+.mk-btn--text{border-color:transparent;text-decoration:underline}
+.mk-btn--ghost{background:#e8e4d8;border-color:#e8e4d8;color:#8a8478}
+.mk-btn--ico{display:inline-flex;gap:8px;align-items:center}
+.mk-btn--sq{border-radius:6px}
+.mk-btn--flat{background:#efeadb;border-color:#efeadb;color:var(--ink)}
+.mk-fieldw{display:grid;gap:4px;margin-top:14px}
+.mk-row .mk-fieldw{flex:1;min-width:0}
+.mk>.mk-fieldw:first-child{margin-top:14px}
+.mk-field{position:relative;border:2px solid var(--ink-soft);border-radius:8px;padding:20px 14px 6px;min-height:68px}
+.mk-field__l{position:absolute;left:10px;top:-17px;background:#fff;padding:0 6px;font-size:28px;color:var(--ink-soft)}
+.mk-field__v{font-size:28px}
+.mk-field--err{border-color:#A64C7C}.mk-field--err .mk-field__l{color:#A64C7C}
+.mk-field--ok{border-color:#6E7F45}
+.mk-field--ph .mk-field__v{color:#a9a193}
+.mk-field__h{font-size:28px;color:var(--ink-soft);padding-left:6px}
+.mk-field--err+.mk-field__h{color:#A64C7C}
+.mk-nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1.5px solid var(--rule-soft);padding-bottom:6px}
+.mk-nav span{padding:4px 14px;border-radius:999px;font-size:28px}
+.mk-nav .is-on{background:var(--ink);color:var(--paper)}
+.mk-card{border:1.5px solid var(--rule-soft);border-radius:16px;padding:14px 16px;display:grid;gap:8px;justify-items:start;background:#fbf9f1}
+.mk-card b{font-size:30px}.mk-card span{font-size:28px;color:var(--ink-soft)}
+.mk-chips{display:flex;gap:10px;flex-wrap:wrap}
+.mk-chips span{border:1.5px solid var(--rule-medium);border-radius:10px;padding:2px 14px;font-size:28px}
+.mk-chips .is-on{background:var(--lilac);border-color:var(--lilac)}
+.mk-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.mk-btn--ico{display:inline-flex;gap:8px;align-items:center}
+.mk-ico{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.mk-tabs{display:flex;justify-content:space-around;border-top:1.5px solid var(--rule-soft);padding-top:8px}
+.mk-tabs span{display:grid;justify-items:center;gap:2px;color:var(--ink-soft)}
+.mk-tabs i{font-style:normal;font-family:var(--f-sans);font-size:28px;line-height:1.1}
+.mk-tabs .is-on{color:var(--ink)}
+.mk-a{color:#1a5fb4;text-decoration:underline}.mk-a--v{color:#5b3d8f}
+.ux-svg{width:100%;height:auto;max-height:560px}
+.ux-note{margin:14px 0 0;font-family:var(--f-sans);font-size:30px;color:var(--ink-soft)}
+.ux-grid .code-pane pre{font-size:32px;line-height:1.4;max-height:none;overflow:hidden}
+.ux-grid .code-pane{margin:0}
+
+.mk-field--sel{display:flex;align-items:center;justify-content:space-between}
+.mk-row--end{justify-content:flex-end}
+.mk-ctl{display:inline-flex;align-items:center;gap:10px;font-size:28px}
+.mk-toggle{width:56px;height:32px;border-radius:16px;background:#d9d3c2;position:relative;flex:0 0 auto}
+.mk-toggle::after{content:'';position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.mk-toggle.is-on{background:var(--ink)}.mk-toggle.is-on::after{left:28px}
+.mk-check{width:28px;height:28px;border-radius:5px;border:2.5px solid var(--ink-soft);flex:0 0 auto;position:relative}
+.mk-check.is-on{background:var(--ink);border-color:var(--ink)}
+.mk-check.is-on::after{content:'';position:absolute;left:7px;top:2px;width:8px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.mk-radio{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink-soft);flex:0 0 auto;position:relative}
+.mk-radio.is-on{border-color:var(--ink)}.mk-radio.is-on::after{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--ink)}
+.mk-prog{height:10px;border-radius:5px;background:#e4dfcf;overflow:hidden}
+.mk-prog i{display:block;height:100%;width:60%;background:var(--ink)}
+.mk-prog--ind i{width:35%;margin-left:20%}
+.mk-spin{display:inline-block;width:34px;height:34px;border-radius:50%;border:4px solid #e4dfcf;border-top-color:var(--ink)}
+.mk-skel{display:grid;gap:10px}.mk-skel i{display:block;height:20px;border-radius:6px;background:#e4dfcf}
+.mk-skel i:nth-child(2){width:80%}.mk-skel i:nth-child(3){width:55%}
+.mk-snack{display:flex;justify-content:space-between;align-items:center;gap:20px;background:var(--ink);color:var(--paper);border-radius:8px;padding:10px 18px;font-size:28px}
+.mk-snack b{color:var(--lemon);font-weight:700}
+.mk-dialog{display:grid;gap:10px;background:#fbf9f1;border-radius:22px;padding:18px 22px;box-shadow:0 6px 18px rgba(42,36,27,.22);font-size:28px}
+.mk-dialog b{font-size:32px}.mk-dialog>span{color:var(--ink-soft)}
+.mk-tablist{display:flex;border-bottom:1.5px solid var(--rule-soft)}
+.mk-tablist span{padding:6px 22px;font-size:28px;color:var(--ink-soft)}
+.mk-tablist .is-on{color:var(--ink);border-bottom:4px solid var(--ink);font-weight:700}
+.mk-stepper{display:flex;gap:18px;align-items:center;font-size:28px}
+.mk-stepper span{display:inline-flex;align-items:center;gap:8px;color:var(--ink-soft)}
+.mk-stepper i{font-style:normal;width:40px;height:40px;border-radius:50%;background:#d9d3c2;display:inline-grid;place-items:center;font-size:28px}
+.mk-stepper .is-on{color:var(--ink)}.mk-stepper .is-on i{background:var(--ink);color:var(--paper)}
+.mk-table{display:grid;border:1.5px solid var(--rule-soft);border-radius:12px;overflow:hidden}
+.mk-trow{display:grid;grid-template-columns:repeat(var(--n),1fr);padding:6px 14px;font-size:28px;border-top:1px solid var(--rule-soft)}
+.mk-trow--h{background:#efeadb;border-top:0;font-weight:700}
+.mk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:28px}
+.mk-cal span{border-radius:50%;padding:2px 0}.mk-cal__h{color:var(--ink-soft)}
+.mk-cal .is-on{background:var(--ink);color:var(--paper)}
+.mk-toolbar{display:flex;align-items:center;gap:14px;background:#ece6d2;border-radius:12px;padding:10px 16px;font-size:30px}
+.mk-sp{flex:1}
+.mk-expw{display:grid;border:1.5px solid var(--rule-soft);border-radius:12px;overflow:hidden}
+.mk-exp{padding:8px 16px;border-top:1px solid var(--rule-soft);font-size:28px}.mk-exp:first-child{border-top:0}
+.mk-exp p{margin:0;display:flex;justify-content:space-between;align-items:center}
+.mk-exp span{display:block;color:var(--ink-soft);padding:4px 0 6px}
+.mk-badgew{position:relative;display:inline-flex}
+.mk-badgew b{position:absolute;right:-12px;top:-10px;background:#A64C7C;color:#fff;border-radius:14px;min-width:26px;height:26px;display:grid;place-items:center;font-size:28px}
+.mk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+</style><link rel="stylesheet" href="../assets/deck-fonts.css">
+<link rel="stylesheet" href="../assets/deck-site.css">
+</head><body><div class="deck-viewport"><main class="deck-stage" id="deckStage"><section class="slide slide--cover active visible" data-label="SEO 與 GEO/AEO"><div class="cover-swatches reveal"><span></span><span></span><span></span></div><p class="cover-kicker reveal">SEO · 12/17</p><h1 class="cover-title reveal">SEO 與 GEO/AEO</h1><p class="cover-sub reveal">被搜尋引擎找到、被 AI 引用｜頁面 SEO、分享卡、結構化資料、效能、AI 搜尋</p><div class="footer"><span>互動式網頁設計</span><span>01/80</span></div></section><section class="slide" data-label="本週目標：被找到，也被引用"><p class="eyebrow">SEO · 02</p><p class="pagedot">02/80</p><h2 class="headline reveal">本週目標：被找到，也被引用</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：本週目標</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">網站上線了，但沒有人找得到，等於沒有上線。</p><ul class="lesson-points"><li class="reveal">前半（SEO）：讓 Google 搜尋得到、顯示得漂亮。</li><li class="reveal">後半（GEO／AEO）：讓 ChatGPT、Gemini、Perplexity 回答時願意引用你。</li><li class="reveal">最後用 Lighthouse 檢測，把分數拉到 90 以上。</li><li class="reveal">做了，作品集與接案都用得上。</li></ul></div><div class="visual-area reveal"><svg class="dgm ux-svg" viewBox="0 0 940 470" role="img" aria-label="搜尋與 AI"><text class="t-head" x="20" y="40" text-anchor="start">使用者找資料的兩條路</text><rect class="d-soft" x="20" y="70" width="430" height="290" rx="18"/><text class="t-bold" x="235" y="115" text-anchor="middle">搜尋引擎</text><text class="t-note" x="235" y="165" text-anchor="middle">輸入關鍵字</text><text class="t-note" x="235" y="211" text-anchor="middle">看到十個藍色連結</text><text class="t-note" x="235" y="257" text-anchor="middle">點進你的網站</text><text class="t-note" x="235" y="303" text-anchor="middle">→ SEO</text><rect class="d-hot" x="490" y="70" width="430" height="290" rx="18"/><text class="t-bold" x="705" y="115" text-anchor="middle">AI 回答</text><text class="t-note" x="705" y="165" text-anchor="middle">直接問問題</text><text class="t-note" x="705" y="211" text-anchor="middle">AI 讀很多網站後回答</text><text class="t-note" x="705" y="257" text-anchor="middle">附上引用來源</text><text class="t-note" x="705" y="303" text-anchor="middle">→ GEO／AEO</text><rect class="d-card" x="20" y="380" width="900" height="70" rx="14"/><text class="t-lab" x="470" y="425" text-anchor="middle">兩條路的地基一樣：網站要被讀得到、讀得懂</text></svg></div></div><div class="remember">這頁記住：SEO 讓人找到你；GEO 讓 AI 引用你。</div></section><section class="slide" data-label="今天的地圖"><p class="eyebrow">SEO · 03</p><p class="pagedot">03/80</p><h2 class="headline reveal">今天的地圖</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：課程地圖</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">前半 SEO 與效能，後半 AI 搜尋；最後一起做範例。</p><div class="reveal"><div class="ux-tbl" style="--cols:2.8fr 1fr 5fr"><div class="ux-tbl__row ux-tbl__row--head"><span>段落</span><span>頁次</span><span>你會做到</span></div><div class="ux-tbl__row"><span>B 搜尋引擎與 SPA</span><span>04–14</span><span>知道爬蟲看到什麼；Angular 的先天限制</span></div><div class="ux-tbl__row"><span>C 頁面 SEO</span><span>15–30</span><span>title、description、標題層級、robots、sitemap、Search Console</span></div><div class="ux-tbl__row"><span>D 分享卡與結構化資料</span><span>31–44</span><span>Open Graph、JSON-LD</span></div><div class="ux-tbl__row"><span>E 效能</span><span>45–49</span><span>Core Web Vitals、圖片、Lighthouse</span></div><div class="ux-tbl__row"><span>F GEO／AEO</span><span>50–66</span><span>AI 搜尋怎麼引用、AI 爬蟲、可被引用的寫法、llms.txt</span></div><div class="ux-tbl__row"><span>G 範例與收尾</span><span>67–80</span><span>課堂示範＋六個延伸主題</span></div></div></div></div></div><div class="remember">這頁記住：先讓網站被讀得到，再讓它被讀得懂。</div></section><section class="slide" data-label="搜尋引擎的四個步驟"><p class="eyebrow">SEO · 04</p><p class="pagedot">04/80</p><h2 class="headline reveal">搜尋引擎的四個步驟</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：搜尋流程</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">爬取、渲染、索引、排名：任何一步失敗，就不會出現在搜尋結果。</p><ul class="lesson-points"><li class="reveal"><b>爬取</b>：爬蟲沿著連結，把網頁下載回去。</li><li class="reveal"><b>渲染</b>：執行 JS，看到完整畫面（不是每個爬蟲都做）。</li><li class="reveal"><b>索引</b>：把內容存進資料庫，記下「這頁在講什麼」。</li><li class="reveal"><b>排名</b>：有人搜尋時，決定誰排前面。</li></ul></div><div class="visual-area reveal"><svg class="dgm ux-svg" viewBox="0 0 940 200" role="img" aria-label="流程"><rect class="d-soft" x="20" y="30" width="192" height="140" rx="16"/><text class="t-bold" x="116" y="93" text-anchor="middle">爬取</text><text class="t-note" x="116" y="127" text-anchor="middle">Crawl</text><defs><marker id="ua-sp0" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path class="d-arrowhead" d="M0 0 L10 4 L0 8 z"/></marker></defs><path class="a-line" d="M 216 100 L 252 100" marker-end="url(#ua-sp0)"/><rect class="d-cool" x="256" y="30" width="192" height="140" rx="16"/><text class="t-bold" x="352" y="93" text-anchor="middle">渲染</text><text class="t-note" x="352" y="127" text-anchor="middle">執行 JS</text><defs><marker id="ua-sp1" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path class="d-arrowhead" d="M0 0 L10 4 L0 8 z"/></marker></defs><path class="a-line" d="M 452 100 L 488 100" marker-end="url(#ua-sp1)"/><rect class="d-hot" x="492" y="30" width="192" height="140" rx="16"/><text class="t-bold" x="588" y="93" text-anchor="middle">索引</text><text class="t-note" x="588" y="127" text-anchor="middle">Index</text><defs><marker id="ua-sp2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path class="d-arrowhead" d="M0 0 L10 4 L0 8 z"/></marker></defs><path class="a-line" d="M 688 100 L 724 100" marker-end="url(#ua-sp2)"/><rect class="d-card" x="728" y="30" width="192" height="140" rx="16"/><text class="t-bold" x="824" y="93" text-anchor="middle">排名</text><text class="t-note" x="824" y="127" text-anchor="middle">Rank</text></svg></div></div><div class="remember">這頁記住：沒被爬到、沒被讀懂，就談不上排名。</div></section><section class="slide" data-label="爬蟲眼中的 Angular 網站"><p class="eyebrow">SEO · 05</p><p class="pagedot">05/80</p><h2 class="headline reveal">爬蟲眼中的 Angular 網站</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：curl 看到什麼</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">用 curl 模擬「不執行 JS 的爬蟲」：一般建置的菜單頁，只有一個空殼。</p><ul class="lesson-points"><li class="reveal">使用者的瀏覽器：下載 HTML → 執行 main.js → 畫出菜單。</li><li class="reveal">不執行 JS 的程式：只拿到下面這段，裡面沒有任何菜名。</li><li class="reveal">title 是 <code>MidnightMenu</code>：ng new 的預設值。</li><li class="reveal">這就是 SPA（單頁應用）在搜尋上的先天限制。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>curl http://localhost/menu（一般建置，實測）</span><span class="code-pane__tag">HTML</span></div><pre>&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;title&gt;MidnightMenu&lt;/title&gt;
+  &lt;base href=&quot;/&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;app-root&gt;&lt;/app-root&gt;
+  &lt;script src=&quot;main-BPXBPOYJ.js&quot;
+          type=&quot;module&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;</pre></div></div></div><div class="remember">這頁記住：一般建置的 Angular：不跑 JS 的程式只看到空殼。</div></section><section class="slide" data-label="誰會執行 JS、誰不會"><p class="eyebrow">SEO · 06</p><p class="pagedot">06/80</p><h2 class="headline reveal">誰會執行 JS、誰不會</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：爬蟲與 JS</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">Google 會；分享預覽與多數 AI 爬蟲不會。</p><ul class="lesson-points"><li class="reveal">Googlebot 會執行 JS，但可能排隊，晚一點才渲染。</li><li class="reveal">LINE、Facebook 的分享預覽只讀 HTML 原始碼。</li><li class="reveal">Vercel 與 MERJ 2024 年分析數億次請求：OpenAI、Anthropic、Perplexity 的爬蟲都不執行 JS。</li><li class="reveal">結論：重要資訊要出現在「原始 HTML」裡。</li></ul></div><div class="visual-area reveal"><svg class="dgm ux-svg" viewBox="0 0 940 450" role="img" aria-label="誰會執行 JS"><text class="t-head" x="20" y="40" text-anchor="start">誰會執行你的 Angular 程式？</text><rect class="d-soft" x="20" y="70" width="900" height="60" rx="12"/><text class="t-lab" x="44" y="110" text-anchor="start">Googlebot（含 AI Overviews）</text><text class="t-bold" x="896" y="110" text-anchor="end">會，但可能晚一點</text><rect class="d-soft" x="20" y="144" width="900" height="60" rx="12"/><text class="t-lab" x="44" y="184" text-anchor="start">Gemini、Applebot</text><text class="t-bold" x="896" y="184" text-anchor="end">會（借用搜尋引擎的渲染）</text><rect class="d-hot" x="20" y="218" width="900" height="60" rx="12"/><text class="t-lab" x="44" y="258" text-anchor="start">LINE、Facebook 分享預覽</text><text class="t-bold" x="896" y="258" text-anchor="end">不會</text><rect class="d-hot" x="20" y="292" width="900" height="60" rx="12"/><text class="t-lab" x="44" y="332" text-anchor="start">GPTBot、OAI-SearchBot、ClaudeBot</text><text class="t-bold" x="896" y="332" text-anchor="end">不會</text><rect class="d-hot" x="20" y="366" width="900" height="60" rx="12"/><text class="t-lab" x="44" y="406" text-anchor="start">PerplexityBot</text><text class="t-bold" x="896" y="406" text-anchor="end">不會</text></svg></div></div><div class="remember">這頁記住：重要資訊要在原始 HTML 裡，不能只靠 JS 畫出來。</div></section><section class="slide" data-label="三種解法"><p class="eyebrow">SEO · 07</p><p class="pagedot">07/80</p><h2 class="headline reveal">三種解法</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：SPA 的解法</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">依難度由低到高；先做到第一種，有餘力再挑戰第二種。</p><div class="reveal"><div class="ux-tbl" style="--cols:2.4fr 4.2fr 2.6fr 2fr"><div class="ux-tbl__row ux-tbl__row--head"><span>解法</span><span>怎麼做</span><span>爬蟲看得到</span><span>難度</span></div><div class="ux-tbl__row"><span><b>1 寫好 index.html</b></span><span>網站名、描述、OG、JSON-LD 直接寫在 index.html</span><span>全站共用的一份資訊</span><span>低</span></div><div class="ux-tbl__row"><span><b>2 預先渲染（SSG）</b></span><span><code>ng add @angular/ssr</code>，outputMode: static</span><span>每一頁的完整內容</span><span>中（範例 B1）</span></div><div class="ux-tbl__row"><span>3 伺服器渲染（SSR）</span><span>每次請求時在伺服器畫好</span><span>每一頁，含即時資料</span><span>高（需要 Node 主機）</span></div></div><p class="ux-note">GitHub Pages、Vercel、Netlify 都能放第 1、2 種；第 3 種需要能跑 Node 的主機（Vercel 可以，GitHub Pages 不行）。</p></div></div></div><div class="remember">這頁記住：至少寫好 index.html；想讓每頁都被讀到，用預先渲染。</div></section><section class="slide" data-label="預先渲染：建置時先把每一頁畫好"><p class="eyebrow">SEO · 08</p><p class="pagedot">08/80</p><h2 class="headline reveal">預先渲染：建置時先把每一頁畫好</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：預先渲染</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">同一個菜單頁，預先渲染之後，原始 HTML 裡就有菜名、價格與該頁的描述。</p><ul class="lesson-points"><li class="reveal"><code>ng add @angular/ssr</code>，把 angular.json 的 outputMode 改成 <code>static</code>。</li><li class="reveal">建置時出現 <code>Prerendered 4 static routes.</code></li><li class="reveal">產物多了 <code>menu/index.html</code>、<code>about/index.html</code>……</li><li class="reveal">瀏覽器打開後，Angular 接手（hydration），互動照常。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>dist/…/browser/menu/index.html（預先渲染，實測節錄）</span><span class="code-pane__tag">HTML</span></div><pre>&lt;title&gt;菜單與價格｜晚班補給站&lt;/title&gt;
+&lt;meta name=&quot;description&quot;
+  content=&quot;晚班補給站菜單：炒飯 60 元…&quot;&gt;
+…
+&lt;app-menu&gt;&lt;h1&gt;菜單&lt;/h1&gt;
+  &lt;li class=&quot;card&quot;&gt;
+    &lt;span class=&quot;name&quot;&gt;炒飯&lt;/span&gt;
+    &lt;span class=&quot;price&quot;&gt;60 元&lt;/span&gt;…</pre></div></div></div><div class="remember">這頁記住：預先渲染＝建置時就把每頁的 HTML 畫好。</div></section><section class="slide" data-label="網址也會影響 SEO"><p class="eyebrow">SEO · 09</p><p class="pagedot">09/80</p><h2 class="headline reveal">網址也會影響 SEO</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：網址設計</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">每一頁要有自己的、乾淨的網址。</p><div class="reveal"><div class="ux-cmp"><div class="ux-cmp__side ux-cmp__side--bad"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--bad">不好</span>不利搜尋</p><ul><li><code>…/#/menu</code>：Google 不把 # 後面當成不同頁</li><li><code>…/page?id=3&amp;x=1</code>：看不出內容</li><li>所有內容都在同一個網址</li></ul></div><div class="ux-cmp__side ux-cmp__side--good"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--good">好</span>有利搜尋</p><ul><li><code>…/menu</code>、<code>…/about</code></li><li><code>…/menu/beef-noodle</code>：看得出內容</li><li>一頁一個主題、一個網址</li></ul></div></div><p class="ux-note">CH13 Git 版本管理介紹的 hash 路由能解決重新整理 404，但不利 SEO；要搜尋，用一般路由＋404.html（ng deploy 預設）。</p></div></div></div><div class="remember">這頁記住：一頁一個網址；需要 SEO 就不要用 hash 路由。</div></section><section class="slide" data-label="Google Search Console"><p class="eyebrow">SEO · 10</p><p class="pagedot">10/80</p><h2 class="headline reveal">Google Search Console</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：Search Console</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">Google 給網站主人的免費後台：看有沒有被收錄、被搜尋了什麼。</p><ul class="lesson-points"><li class="reveal">到 <code>search.google.com</code> 登入，新增資源（下三頁）。</li><li class="reveal">驗證：把它給的 <code>&lt;meta name=&quot;google-site-verification&quot;&gt;</code> 貼進 index.html，部署。</li><li class="reveal">提交 sitemap、用「網址檢查」要求建立索引。</li><li class="reveal">新網站通常要幾天到幾週才會出現在搜尋結果。</li></ul></div><div class="visual-area reveal"><div class="mk"><p class="mk-line big">Google Search Console</p><div class="mk-fieldw"><div class="mk-field mk-field--ok"><span class="mk-field__l">網址前置字元</span><span class="mk-field__v">https://帳號.github.io/midnight-menu/</span></div></div><p class="mk-line dim">驗證方法：HTML 標記</p><p class="mk-line ">&lt;meta name=&quot;google-site-verification&quot; content=&quot;…&quot;&gt;</p><div class="mk-row"><span class="mk-btn mk-btn--fill">驗證</span></div><p class="mk-line grn">Sitemap：sitemap.xml　已提交</p></div><p class="ux-note">示意圖；文字以 Search Console 實際畫面為準。</p><ul class="lesson-links"><li><a href="https://search.google.com/" target="_blank" rel="noopener">Google Search Console：search.google.com</a></li></ul></div></div><div class="remember">這頁記住：Search Console 告訴你：Google 看到了什麼。</div></section><section class="slide" data-label="Search Console：新增資源"><p class="eyebrow">SEO · 11</p><p class="pagedot">11/80</p><h2 class="headline reveal">Search Console：新增資源</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：新增資源</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">左上角的資源選單拉到最底，按「新增資源」，再選「新增網站」。</p><ul class="lesson-points"><li class="reveal">點左上角的資源選單，拉到最下方。</li><li class="reveal">按「<b>新增資源</b>」。</li><li class="reveal">「選取資源類型」視窗選「<b>新增網站</b>」。</li><li class="reveal">Instagram、YouTube 等社群帳號是新選項，這次不用。</li></ul></div><div class="visual-area reveal"><div class="ux-two"><figure class="shot shot--fit"><img src="assets/ch15_gsc_add.jpg" alt="資源選單最底：新增資源" loading="lazy"><figcaption>資源選單最底：新增資源</figcaption></figure><figure class="shot shot--fit"><img src="assets/ch15_gsc_type.jpg" alt="選「新增網站」" loading="lazy"><figcaption>選「新增網站」</figcaption></figure></div></div></div><div class="remember">這頁記住：資源選單 → 新增資源 → 新增網站。</div></section><section class="slide" data-label="「網域」欄位：不能填 https 與路徑"><p class="eyebrow">SEO · 12</p><p class="pagedot">12/80</p><h2 class="headline reveal">「網域」欄位：不能填 https 與路徑</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：網域欄位</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:38% 62%"><div class="ch5-copy"><p class="mini-lead reveal">左邊的「網域」只收網域名稱；貼上完整網址會跳出紅字警告。</p><ul class="lesson-points"><li class="reveal">填 <code>https://帳號.github.io/midnight-menu/</code> → 紅字「移除通訊協定和路徑」，無法繼續。</li><li class="reveal">只填 <code>帳號.github.io</code> 才按得下「繼續」。</li><li class="reveal">但「網域」必須做 <b>DNS 驗證</b>：要能改這個網域的 DNS 設定。</li></ul></div><div class="visual-area reveal"><figure class="shot shot--fit"><img src="assets/ch15_gsc_domain.jpg" alt="左：填了 https 與路徑，紅字警告｜右：只填網域，才能繼續" loading="lazy"><figcaption>左：填了 https 與路徑，紅字警告｜右：只填網域，才能繼續</figcaption></figure></div></div><div class="remember">這頁記住：「網域」不填 https、不填路徑，而且要能改 DNS。</div></section><section class="slide" data-label="在別人的網域下：選「網址前置字元」"><p class="eyebrow">SEO · 13</p><p class="pagedot">13/80</p><h2 class="headline reveal">在別人的網域下：選「網址前置字元」</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：網址前置字元</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:38% 62%"><div class="ch5-copy"><p class="mini-lead reveal">github.io 是 GitHub 的網域，你改不了它的 DNS；改用右邊的「網址前置字元」。</p><ul class="lesson-points"><li class="reveal">右邊欄位填完整網址：<code>https://帳號.github.io/midnight-menu/</code>。</li><li class="reveal">只管這個網址底下的頁面，剛好就是你的作品。</li><li class="reveal">驗證方法多：HTML 標記、上傳 HTML 檔都可以。</li><li class="reveal">有自己的網域（例 <code>example.com</code>）才選左邊「網域」。</li></ul></div><div class="visual-area reveal"><figure class="shot shot--fit"><img src="assets/ch15_gsc_prefix.jpg" alt="網址前置字元：填完整網址，按「繼續」" loading="lazy"><figcaption>網址前置字元：填完整網址，按「繼續」</figcaption></figure></div></div><div class="remember">這頁記住：github.io、學校網站等別人的網域 → 網址前置字元。</div></section><section class="slide" data-label="SEO 不能做的事"><p class="eyebrow">SEO · 14</p><p class="pagedot">14/80</p><h2 class="headline reveal">SEO 不能做的事</h2><div class="lesson-tags"><span>課程進度：A–B｜開場、搜尋引擎與 SPA</span><span>本頁主題：SEO 禁忌</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">以前流行的「技巧」，現在多半會被降低排名。</p><div class="reveal"><div class="ux-two"><div class="panel"><p class="panel__hd">不要做</p><ul><li>關鍵字重複塞滿頁面</li><li>白底白字、隱藏文字</li><li>大量用 AI 產生沒人看的頁面</li><li>買連結、互換連結</li><li>給爬蟲和使用者看不同的內容</li></ul></div><div class="panel"><p class="panel__hd">要做的</p><ul><li>寫使用者真的想看的內容</li><li>標題、描述講清楚這頁是什麼</li><li>網站快、手機好用</li><li>資訊正確、有更新日期</li><li>讓別人願意連結你</li></ul></div></div><p class="ux-note">Google 的原則：為人寫內容，不是為搜尋引擎寫。AI 搜尋也一樣，最後引用的是對使用者有用的頁面。</p><p class="ux-note">買連結、互換連結：付錢或講好「你連我、我連你」來灌「被連結數」，Google 抓到會讓連結失效、甚至降排名；業配連結要加 <code>rel="sponsored"</code>。</p></div></div></div><div class="remember">這頁記住：為人寫內容；技巧騙得了一時，騙不了排名。</div></section><section class="slide" data-label="title：搜尋結果的藍色大字"><p class="eyebrow">SEO · 15</p><p class="pagedot">15/80</p><h2 class="headline reveal">title：搜尋結果的藍色大字</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：title</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:38% 62%"><div class="ch5-copy"><p class="mini-lead reveal">每一頁的 title，是搜尋結果最顯眼的那一行，也是瀏覽器分頁上的字。</p><ul class="lesson-points"><li class="reveal">格式：<b>這頁在講什麼｜網站名</b>。</li><li class="reveal">中文約 30 字以內，超過會被截掉。</li><li class="reveal">每一頁都不一樣；不要每頁都叫 MidnightMenu。</li><li class="reveal">寫給人看：使用者會不會想點？</li></ul></div><div class="visual-area reveal"><figure class="shot shot--fit"><img src="assets/ch15_serp_real.jpg" alt="搜尋「宵夜」實際結果：紅框 title（藍色大字）｜綠框 description（灰色說明）" loading="lazy"><figcaption>搜尋「宵夜」實際結果：紅框 title（藍色大字）｜綠框 description（灰色說明）</figcaption></figure></div></div><div class="remember">這頁記住：title＝這頁在講什麼｜網站名。</div></section><section class="slide" data-label="meta description：搜尋結果的說明"><p class="eyebrow">SEO · 16</p><p class="pagedot">16/80</p><h2 class="headline reveal">meta description：搜尋結果的說明</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：description</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">description 不直接影響排名，但影響「要不要點」。</p><ul class="lesson-points"><li class="reveal">一到兩句，中文約 80 字內。</li><li class="reveal">寫清楚：誰、什麼、在哪、有什麼好處。</li><li class="reveal">沒寫的話，Google 會自己從頁面裡截一段（常常很奇怪）。</li><li class="reveal">Lighthouse 會檢查有沒有 description。</li></ul></div><div class="visual-area reveal"><figure class="shot shot--fit shot--short"><img src="assets/ch15_serp_desc.jpg" alt="綠框：description（搜尋「宵夜」實際結果）" loading="lazy"><figcaption>綠框：description（搜尋「宵夜」實際結果）</figcaption></figure><div class="code-pane"><div class="code-pane__hd"><span>src/index.html</span><span class="code-pane__tag">HTML</span></div><pre>&lt;title&gt;晚班補給站｜勤益周邊宵夜三頁小站&lt;/title&gt;
+&lt;meta name=&quot;description&quot;
+  content=&quot;下課後找宵夜：勤益科大周邊
+  22:00–02:00 營業的店家、菜單與價格，
+  三秒找到還開著的那一家。&quot;&gt;</pre></div></div></div><div class="remember">這頁記住：description 決定使用者要不要點進來。</div></section><section class="slide" data-label="Angular：每一頁有自己的 title"><p class="eyebrow">SEO · 17</p><p class="pagedot">17/80</p><h2 class="headline reveal">Angular：每一頁有自己的 title</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：路由 title</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:38% 62%"><div class="ch5-copy"><p class="mini-lead reveal">路由加上 title 屬性，換頁時 Angular 自動更新瀏覽器標題。</p><ul class="lesson-points"><li class="reveal">寫在 <code>app.routes.ts</code>，一行就好。</li><li class="reveal">不用自己寫程式改 document.title。</li><li class="reveal">Google 會執行 JS，看得到每頁的 title。</li><li class="reveal">分享預覽、AI 爬蟲要看到：需要預先渲染（第 08 頁）。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>app.routes.ts（實測）</span><span class="code-pane__tag">TS</span></div><pre>export const routes: Routes = [
+  { path: &#x27;&#x27;, redirectTo: &#x27;home&#x27;, pathMatch: &#x27;full&#x27; },
+  { path: &#x27;home&#x27;, component: HomePage,
+    title: &#x27;晚班補給站｜勤益周邊宵夜&#x27; },
+  { path: &#x27;menu&#x27;, component: MenuPage,
+    title: &#x27;菜單與價格｜晚班補給站&#x27; },
+  { path: &#x27;about&#x27;, component: AboutPage,
+    title: &#x27;關於我們｜晚班補給站&#x27; },
+];</pre></div></div></div><div class="remember">這頁記住：路由的 title 屬性：每頁標題一行搞定。</div></section><section class="slide" data-label="Angular：每一頁有自己的描述"><p class="eyebrow">SEO · 18</p><p class="pagedot">18/80</p><h2 class="headline reveal">Angular：每一頁有自己的描述</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：Meta 服務</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:38% 62%"><div class="ch5-copy"><p class="mini-lead reveal">description 沒有路由屬性可用：用 Meta 服務在元件裡更新。</p><ul class="lesson-points"><li class="reveal"><code>inject(Meta)</code> 拿到 Meta 服務。</li><li class="reveal"><code>updateTag</code>：已經有這個標籤就改內容，沒有就新增。</li><li class="reveal">index.html 的 description 是預設值，各頁再覆蓋。</li><li class="reveal">預先渲染時，每頁的 HTML 會帶著自己的描述（實測）。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>pages/menu.ts（實測）</span><span class="code-pane__tag">TS</span></div><pre>import { Meta } from &#x27;@angular/platform-browser&#x27;;
+
+export class MenuPage {
+  constructor() {
+    inject(Meta).updateTag({
+      name: &#x27;description&#x27;,
+      content: &#x27;晚班補給站菜單：炒飯 60 元、
+        水餃 80 元、牛肉麵 120 元。&#x27;,
+    });
+  }
+}</pre></div></div></div><div class="remember">這頁記住：每頁的描述用 Meta.updateTag。</div></section><section class="slide" data-label="lang：告訴大家這是中文網站"><p class="eyebrow">SEO · 19</p><p class="pagedot">19/80</p><h2 class="headline reveal">lang：告訴大家這是中文網站</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：lang 屬性</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:44% 56%"><div class="ch5-copy"><p class="mini-lead reveal">ng new 產生的 index.html 是 lang=&quot;en&quot;：記得改。</p><ul class="lesson-points"><li class="reveal"><code>&lt;html lang=&quot;zh-Hant-TW&quot;&gt;</code>：繁體中文、台灣。</li><li class="reveal">搜尋引擎用它判斷要給哪個語言的使用者看。</li><li class="reveal">螢幕報讀器用它決定用哪種語音唸。</li><li class="reveal">瀏覽器翻譯、拼字檢查也看它。</li></ul></div><div class="visual-area reveal"><div class="ux-cmp"><div class="ux-cmp__side ux-cmp__side--bad"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--bad">不好</span>ng new 預設</p><ul><li><code>&lt;html lang=&quot;en&quot;&gt;</code></li><li>報讀器用英文腔唸中文</li><li>搜尋引擎可能誤判語言</li></ul></div><div class="ux-cmp__side ux-cmp__side--good"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--good">好</span>改成</p><ul><li><code>&lt;html lang=&quot;zh-Hant-TW&quot;&gt;</code></li><li>繁體中文（台灣）</li><li>一行就改好</li></ul></div></div></div></div><div class="remember">這頁記住：中文網站：lang=&quot;zh-Hant-TW&quot;。</div></section><section class="slide" data-label="標題層級：h1 到 h3"><p class="eyebrow">SEO · 20</p><p class="pagedot">20/80</p><h2 class="headline reveal">標題層級：h1 到 h3</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：標題層級</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">標題是文件的大綱：搜尋引擎和 AI 都靠它理解頁面結構。</p><ul class="lesson-points"><li class="reveal">一頁一個 <b>h1</b>：這頁最重要的一句話。</li><li class="reveal">h2 是段落、h3 是小節，不要跳級（h1 直接到 h4）。</li><li class="reveal">不要為了「字比較大」用 h1；大小交給 CSS。</li><li class="reveal">AI 擷取答案時，常以標題切段落。</li></ul></div><div class="visual-area reveal"><svg class="dgm ux-svg" viewBox="0 0 940 450" role="img" aria-label="標題層級"><text class="t-head" x="20" y="40" text-anchor="start">標題層級＝文件大綱</text><rect class="d-soft" x="20" y="70" width="880" height="50" rx="10"/><text class="t-mono" x="40" y="104" text-anchor="start">h1</text><text class="t-lab" x="110" y="104" text-anchor="start">晚班補給站：勤益周邊的宵夜地圖</text><rect class="d-card" x="90" y="132" width="810" height="50" rx="10"/><text class="t-mono" x="110" y="166" text-anchor="start">h2</text><text class="t-lab" x="180" y="166" text-anchor="start">今晚還開著的店</text><rect class="d-card" x="160" y="194" width="740" height="50" rx="10"/><text class="t-mono" x="180" y="228" text-anchor="start">h3</text><text class="t-lab" x="250" y="228" text-anchor="start">阿明炒飯</text><rect class="d-card" x="160" y="256" width="740" height="50" rx="10"/><text class="t-mono" x="180" y="290" text-anchor="start">h3</text><text class="t-lab" x="250" y="290" text-anchor="start">老張水餃</text><rect class="d-card" x="90" y="318" width="810" height="50" rx="10"/><text class="t-mono" x="110" y="352" text-anchor="start">h2</text><text class="t-lab" x="180" y="352" text-anchor="start">常見問題</text><rect class="d-card" x="160" y="380" width="740" height="50" rx="10"/><text class="t-mono" x="180" y="414" text-anchor="start">h3</text><text class="t-lab" x="250" y="414" text-anchor="start">營業到幾點？</text></svg></div></div><div class="remember">這頁記住：一頁一個 h1；標題依序往下。</div></section><section class="slide" data-label="語意標籤：讓機器看懂版面"><p class="eyebrow">SEO · 21</p><p class="pagedot">21/80</p><h2 class="headline reveal">語意標籤：讓機器看懂版面</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：語意標籤</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">同樣是 div，換成有意義的標籤，機器就知道哪裡是主要內容。</p><div class="reveal"><div class="ux-tbl ux-tbl--s" style="--cols:2fr 3fr 4fr"><div class="ux-tbl__row ux-tbl__row--head"><span>標籤</span><span>意思</span><span>放什麼</span></div><div class="ux-tbl__row"><span><code>&lt;header&gt;</code></span><span>頁首</span><span>Logo、網站名</span></div><div class="ux-tbl__row"><span><code>&lt;nav&gt;</code></span><span>導覽</span><span>主選單連結</span></div><div class="ux-tbl__row"><span><code>&lt;main&gt;</code></span><span>主要內容（一頁一個）</span><span>這頁的重點</span></div><div class="ux-tbl__row"><span><code>&lt;article&gt;</code></span><span>可獨立的一篇</span><span>一家店、一則文章</span></div><div class="ux-tbl__row"><span><code>&lt;section&gt;</code></span><span>有標題的一個區塊</span><span>今晚營業、常見問題</span></div><div class="ux-tbl__row"><span><code>&lt;footer&gt;</code></span><span>頁尾</span><span>更新日期、版權、聯絡</span></div></div></div></div></div><div class="remember">這頁記住：main 放主要內容；article 放可以獨立的一則。</div></section><section class="slide" data-label="圖片：alt、尺寸與檔名"><p class="eyebrow">SEO · 22</p><p class="pagedot">22/80</p><h2 class="headline reveal">圖片：alt、尺寸與檔名</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：圖片 SEO</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:44% 56%"><div class="ch5-copy"><p class="mini-lead reveal">搜尋引擎和 AI 看不到圖片，只讀你寫的文字。</p><ul class="lesson-points"><li class="reveal"><b>alt</b>：描述圖片內容，例如「阿明炒飯的蛋炒飯，上面撒蔥花」。</li><li class="reveal">裝飾用的圖：<code>alt=&quot;&quot;</code>（空字串），報讀器會跳過。</li><li class="reveal"><b>width、height</b>：預留空間，避免載入時版面跳動（CLS）。</li><li class="reveal">檔名用英文描述：<code>fried-rice.jpg</code>，不要 <code>IMG_0012.jpg</code>。</li></ul></div><div class="visual-area reveal"><div class="ux-cmp"><div class="ux-cmp__side ux-cmp__side--bad"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--bad">不好</span>看不出內容</p><ul><li><code>&lt;img src=&quot;IMG_0012.jpg&quot;&gt;</code></li><li>沒有 alt、沒有尺寸</li></ul></div><div class="ux-cmp__side ux-cmp__side--good"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--good">好</span>機器看得懂</p><ul><li><code>&lt;img src=&quot;images/fried-rice.jpg&quot;</code></li><li><code>  alt=&quot;阿明炒飯的蛋炒飯&quot;</code></li><li><code>  width=&quot;600&quot; height=&quot;400&quot;&gt;</code></li></ul></div></div></div></div><div class="remember">這頁記住：alt 描述內容；寬高預留空間。</div></section><section class="slide" data-label="連結：文字要說得出去哪裡"><p class="eyebrow">SEO · 23</p><p class="pagedot">23/80</p><h2 class="headline reveal">連結：文字要說得出去哪裡</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：連結文字</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">連結文字是在告訴爬蟲和使用者「點了會到哪」。</p><div class="reveal"><div class="ux-cmp"><div class="ux-cmp__side ux-cmp__side--bad"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--bad">不好</span>看不出去哪</p><ul><li><code>&lt;a&gt;點這裡&lt;/a&gt;</code></li><li><code>&lt;a&gt;更多&lt;/a&gt;</code></li><li>用 div 加 click 當連結（爬蟲不會點）</li></ul></div><div class="ux-cmp__side ux-cmp__side--good"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--good">好</span>說得出去哪</p><ul><li><code>&lt;a routerLink=&quot;/menu&quot;&gt;看完整菜單與價格&lt;/a&gt;</code></li><li><code>&lt;a&gt;阿明炒飯的營業時間&lt;/a&gt;</code></li><li>用真正的 a 標籤與 routerLink</li></ul></div></div><p class="ux-note">Angular 的 routerLink 會產生真正的 href（預先渲染的 HTML 裡看得到 <code>href="/menu"</code>），爬蟲才能沿著連結找到其他頁。</p></div></div></div><div class="remember">這頁記住：連結用 a 標籤，文字說清楚目的地。</div></section><section class="slide" data-label="canonical：告訴搜尋引擎哪個才是正本"><p class="eyebrow">SEO · 24</p><p class="pagedot">24/80</p><h2 class="headline reveal">canonical：告訴搜尋引擎哪個才是正本</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：canonical</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:46% 54%"><div class="ch5-copy"><p class="mini-lead reveal">同一個內容有好幾個網址時，指定一個正本。</p><ul class="lesson-points"><li class="reveal">例：<code>…/menu</code> 和 <code>…/menu?ref=line</code> 是同一頁。</li><li class="reveal">沒指定：搜尋引擎自己猜，排名可能被分散。</li><li class="reveal">在 head 加 <code>&lt;link rel=&quot;canonical&quot; href=&quot;完整網址&quot;&gt;</code>。</li><li class="reveal">小網站先在首頁加一個就好。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>src/index.html</span><span class="code-pane__tag">HTML</span></div><pre>&lt;link rel=&quot;canonical&quot;
+  href=&quot;https://帳號.github.io/
+        midnight-menu/&quot;&gt;</pre></div></div></div><div class="remember">這頁記住：同一內容多個網址：canonical 指定正本。</div></section><section class="slide" data-label="robots.txt：告訴爬蟲可以抓什麼"><p class="eyebrow">SEO · 25</p><p class="pagedot">25/80</p><h2 class="headline reveal">robots.txt：告訴爬蟲可以抓什麼</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：robots.txt</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:44% 56%"><div class="ch5-copy"><p class="mini-lead reveal">放在網站根目錄的一個純文字檔。</p><ul class="lesson-points"><li class="reveal"><code>User-agent</code>：給哪個爬蟲；<code>*</code>＝全部。</li><li class="reveal"><code>Allow</code>／<code>Disallow</code>：可以／不可以抓的路徑。</li><li class="reveal"><code>Sitemap</code>：網站地圖在哪。</li><li class="reveal">Angular 放在 <code>public/robots.txt</code>，建置時複製到網站根目錄。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>public/robots.txt</span><span class="code-pane__tag">TEXT</span></div><pre>User-agent: *
+Allow: /
+
+Sitemap: https://帳號.github.io/
+  midnight-menu/sitemap.xml</pre></div><p class="ux-note">robots.txt 是「請求」不是門鎖：不想公開的東西，根本不要放上網站。</p></div></div><div class="remember">這頁記住：robots.txt 是給爬蟲的告示牌，不是保全。</div></section><section class="slide" data-label="陷阱：SPA 會把 robots.txt 變成首頁"><p class="eyebrow">SEO · 26</p><p class="pagedot">26/80</p><h2 class="headline reveal">陷阱：SPA 會把 robots.txt 變成首頁</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：robots.txt 陷阱</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">Lighthouse 實測：沒放 robots.txt 時，伺服器回傳的是 index.html，被判定「無效」。</p><ul class="lesson-points"><li class="reveal">SPA 主機把所有找不到的網址都回傳 index.html。</li><li class="reveal">所以 <code>/robots.txt</code> 回來的是一堆 HTML：13 個錯誤。</li><li class="reveal">放一份真的 robots.txt 在 public/，問題就解決。</li><li class="reveal">GitHub Pages 專案網站：robots.txt 只有在網域根目錄才有效（B2 範例說明）。</li></ul></div><div class="visual-area reveal"><figure class="shot"><img src="assets/ch15_lh_seo_before.jpg" alt="Lighthouse SEO 細項（修改前，實測）" loading="lazy"><figcaption>Lighthouse SEO 細項（修改前，實測）</figcaption></figure></div></div><div class="remember">這頁記住：SPA 一定要放真的 robots.txt。</div></section><section class="slide" data-label="sitemap.xml：網站地圖"><p class="eyebrow">SEO · 27</p><p class="pagedot">27/80</p><h2 class="headline reveal">sitemap.xml：網站地圖</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：sitemap</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">列出網站所有頁面的網址，讓搜尋引擎不會漏掉。</p><ul class="lesson-points"><li class="reveal">每一頁一個 <code>&lt;url&gt;</code>，寫完整網址。</li><li class="reveal"><code>lastmod</code>：最後更新日期。</li><li class="reveal">放在 <code>public/sitemap.xml</code>；在 robots.txt 與 Search Console 提交。</li><li class="reveal">頁面少的網站可以手寫；頁面多再用工具產生。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>public/sitemap.xml</span><span class="code-pane__tag">XML</span></div><pre>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;urlset xmlns=&quot;http://www.sitemaps.org/
+                schemas/sitemap/0.9&quot;&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://帳號.github.io/
+         midnight-menu/menu&lt;/loc&gt;
+    &lt;lastmod&gt;2026-12-17&lt;/lastmod&gt;
+  &lt;/url&gt;
+  …
+&lt;/urlset&gt;</pre></div></div></div><div class="remember">這頁記住：sitemap 列出所有頁面；提交到 Search Console。</div></section><section class="slide" data-label="主動通知 Google：要求建立索引"><p class="eyebrow">SEO · 28</p><p class="pagedot">28/80</p><h2 class="headline reveal">主動通知 Google：要求建立索引</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：主動通知</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">不用等爬蟲自己來：在 Search Console 用「網址檢查」，請 Google 來抓這一頁。</p><div class="reveal"><div class="ux-steps"><div class="ux-step"><span class="ux-step__n">1</span><b>網址檢查</b><span>上方搜尋列貼網址</span></div><div class="ux-step"><span class="ux-step__n">2</span><b>看結果</b><span>網址不在 Google 服務中</span></div><div class="ux-step"><span class="ux-step__n">3</span><b>測試線上網址</b><span>確認抓得到</span></div><div class="ux-step"><span class="ux-step__n">4</span><b>要求建立索引</b><span>排入爬取佇列</span></div><div class="ux-step"><span class="ux-step__n">5</span><b>過幾天</b><span>再查一次</span></div></div><div class="ux-tbl ux-tbl--s" style="--cols:3.4fr 5.6fr 2fr"><div class="ux-tbl__row ux-tbl__row--head"><span>做法</span><span>說明</span><span>對 Google</span></div><div class="ux-tbl__row"><span>提交 sitemap</span><span>整站一次告知；內容真的改了才更新 lastmod</span><span>有效</span></div><div class="ux-tbl__row"><span>網址檢查 → 要求建立索引</span><span>單頁通知；每天數量有限，用在新頁、重要頁</span><span>有效</span></div><div class="ux-tbl__row"><span>sitemap ping</span><span>Google 已於 2023-06 停用</span><span>無效</span></div><div class="ux-tbl__row"><span>IndexNow</span><span>Bing 等搜尋引擎支援，Google 不支援</span><span>無效</span></div><div class="ux-tbl__row"><span>Indexing API</span><span>只限徵才、直播頁面</span><span>一般網站不適用</span></div></div></div></div></div><div class="remember">這頁記住：主動通知 Google：提交 sitemap＋要求建立索引。</div></section><section class="slide" data-label="Lighthouse：修改前後實測"><p class="eyebrow">SEO · 29</p><p class="pagedot">29/80</p><h2 class="headline reveal">Lighthouse：修改前後實測</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：Lighthouse 前後</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">同一個專案，補上 description、lang 與 robots.txt：SEO 從 82 到 100。</p><div class="reveal"><div class="ux-two"><figure class="shot"><img src="assets/ch15_lh_before.jpg" alt="修改前：SEO 82" loading="lazy"><figcaption>修改前：SEO 82</figcaption></figure><figure class="shot"><img src="assets/ch15_lh_after.jpg" alt="修改後：SEO 100" loading="lazy"><figcaption>修改後：SEO 100</figcaption></figure></div><div class="ux-tbl ux-tbl--s" style="--cols:4fr 5fr"><div class="ux-tbl__row ux-tbl__row--head"><span>修改</span><span>影響的檢查</span></div><div class="ux-tbl__row"><span>加 <code>&lt;meta name=&quot;description&quot;&gt;</code></span><span>Document has a meta description</span></div><div class="ux-tbl__row"><span>加 <code>public/robots.txt</code></span><span>robots.txt is valid</span></div><div class="ux-tbl__row"><span><code>lang=&quot;zh-Hant-TW&quot;</code>、每頁 title</span><span>使用者與報讀器的正確性（分數之外）</span></div></div></div></div></div><div class="remember">這頁記住：Lighthouse 的 SEO 分數，是最低標準，不是全部。</div></section><section class="slide" data-label="頁面 SEO 檢查清單"><p class="eyebrow">SEO · 30</p><p class="pagedot">30/80</p><h2 class="headline reveal">頁面 SEO 檢查清單</h2><div class="lesson-tags"><span>課程進度：C｜頁面 SEO</span><span>本頁主題：SEO 清單</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">網站上線前，照這張表走一遍。</p><div class="reveal"><ul class="ux-chk"><li><code>lang=&quot;zh-Hant-TW&quot;</code></li><li>每頁 title 不同、30 字內</li><li>有 meta description</li><li>一頁一個 h1，標題依序</li><li>用 header、nav、main、footer</li><li>圖片有 alt、寬高</li><li>連結用 a 與 routerLink，文字說得出去哪</li><li>canonical、robots.txt、sitemap.xml</li><li>Search Console 驗證並提交 sitemap</li><li>Lighthouse SEO 90 以上</li></ul></div></div></div><div class="remember">這頁記住：十項都做到，搜尋引擎就讀得懂你的網站。</div></section><section class="slide" data-label="分享預覽卡：Open Graph"><p class="eyebrow">SEO · 31</p><p class="pagedot">31/80</p><h2 class="headline reveal">分享預覽卡：Open Graph</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：Open Graph</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">貼到 LINE、Facebook 時出現的大圖、標題與說明，來自 og: 開頭的標籤。</p><ul class="lesson-points"><li class="reveal"><code>og:title</code>、<code>og:description</code>：卡片上的標題與說明。</li><li class="reveal"><code>og:image</code>：大圖，<b>必須是完整 https 網址</b>。</li><li class="reveal"><code>og:url</code>、<code>og:type</code>：網址與類型（網站用 website）。</li><li class="reveal">LINE、Facebook 不執行 JS：一定要寫在 index.html（或預先渲染）。</li></ul></div><div class="visual-area reveal"><div class="ux-two"><figure class="shot"><img src="assets/ch15_og_s1.jpg" alt="沒有 OG：只有文字（示意）" loading="lazy"><figcaption>沒有 OG：只有文字（示意）</figcaption></figure><figure class="shot"><img src="assets/ch15_og_s4.jpg" alt="有 OG：大圖＋標題＋說明（示意）" loading="lazy"><figcaption>有 OG：大圖＋標題＋說明（示意）</figcaption></figure></div></div></div><div class="remember">這頁記住：分享卡＝og:title＋og:description＋og:image。</div></section><section class="slide" data-label="Open Graph 怎麼寫"><p class="eyebrow">SEO · 32</p><p class="pagedot">32/80</p><h2 class="headline reveal">Open Graph 怎麼寫</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：OG 寫法</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">放在 index.html 的 head；整個網站共用一份。</p><div class="reveal"><div class="code-pane"><div class="code-pane__hd"><span>src/index.html（head）</span><span class="code-pane__tag">HTML</span></div><pre>&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;晚班補給站｜勤益周邊宵夜&quot;&gt;
+&lt;meta property=&quot;og:description&quot; content=&quot;下課後三秒找到還開著的宵夜。&quot;&gt;
+&lt;meta property=&quot;og:image&quot; content=&quot;https://帳號.github.io/midnight-menu/og.png&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://帳號.github.io/midnight-menu/&quot;&gt;
+&lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;</pre></div><p class="ux-note">注意：OG 用 <code>property=</code>，一般 meta 用 <code>name=</code>。X（Twitter）沒有自己的標籤時會讀 og。</p><ul class="lesson-links"><li><a href="https://developers.facebook.com/tools/debug/" target="_blank" rel="noopener">測試工具：Facebook Sharing Debugger（developers.facebook.com/tools/debug）</a></li></ul></div></div></div><div class="remember">這頁記住：og:image 一定寫完整的 https 網址。</div></section><section class="slide" data-label="分享圖：1200 × 630"><p class="eyebrow">SEO · 33</p><p class="pagedot">33/80</p><h2 class="headline reveal">分享圖：1200 × 630</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：og:image 規格</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">一張好的分享圖，決定別人會不會點你分享的連結。</p><div class="reveal"><div class="ux-two"><div class="panel"><p class="panel__hd">規格</p><ul><li>1200 × 630 像素（約 1.91：1）</li><li>PNG 或 JPG，1 MB 以內</li><li>放在 <code>public/og.png</code></li><li>重要文字放中間：各平台會裁邊</li></ul></div><div class="panel"><p class="panel__hd">內容</p><ul><li>網站名稱＋一句話</li><li>字要大：手機上縮小也看得懂</li><li>不要塞滿：三秒看懂</li><li>可以用 Figma、Canva；AI 產生的圖要自己檢查文字</li></ul></div></div><p class="ux-note">改了圖片後，平台會快取舊的：Facebook 用 Sharing Debugger 的 Scrape Again。LINE 的 Page Poker 已於 2025-06 停用：改了 og:image 請換新檔名（例 <code>og-v2.png</code>），或分享時在網址後加 <code>?v=2</code>，LINE 會當成新網址重新抓取；不改的話約 24 小時內會自動更新（範例 A1）。</p></div></div></div><div class="remember">這頁記住：1200×630、字大、重點在中間。</div></section><section class="slide" data-label="結構化資料：用機器的語言再說一次"><p class="eyebrow">SEO · 34</p><p class="pagedot">34/80</p><h2 class="headline reveal">結構化資料：用機器的語言再說一次</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：結構化資料</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:44% 56%"><div class="ch5-copy"><p class="mini-lead reveal">畫面寫「營業到 02:00」，人看得懂；機器需要明確的欄位。</p><ul class="lesson-points"><li class="reveal">結構化資料：用固定格式告訴搜尋引擎「這是一家餐廳、幾點開」。</li><li class="reveal">詞彙來自 <b>schema.org</b>：Google、Bing 等共同制定。</li><li class="reveal">格式建議用 <b>JSON-LD</b>：一段 JSON 放在 script 標籤裡，不影響畫面。</li><li class="reveal">AI 與搜尋引擎都能直接讀欄位，不用猜。</li></ul></div><div class="visual-area reveal"><div class="ux-cmp"><div class="ux-cmp__side ux-cmp__side--bad"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--bad">不好</span>只有畫面文字</p><ul><li>「每天晚上十點開到兩點」</li><li>機器要猜：哪個是開店時間？</li></ul></div><div class="ux-cmp__side ux-cmp__side--good"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--good">好</span>JSON-LD 欄位</p><ul><li><code>&quot;opens&quot;: &quot;22:00&quot;</code></li><li><code>&quot;closes&quot;: &quot;02:00&quot;</code></li><li>明確、不用猜</li></ul></div></div></div></div><div class="remember">這頁記住：結構化資料＝把重要資訊寫成機器讀得懂的欄位。</div></section><section class="slide" data-label="JSON-LD 範例：餐廳"><p class="eyebrow">SEO · 35</p><p class="pagedot">35/80</p><h2 class="headline reveal">JSON-LD 範例：餐廳</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：JSON-LD 寫法</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">放在 index.html 的 head；整段是一個 JSON 物件。</p><div class="reveal"><div class="code-pane"><div class="code-pane__hd"><span>src/index.html（head）</span><span class="code-pane__tag">HTML</span></div><pre>&lt;script type=&quot;application/ld+json&quot;&gt;
+{
+  &quot;@context&quot;: &quot;https://schema.org&quot;,
+  &quot;@type&quot;: &quot;Restaurant&quot;,
+  &quot;name&quot;: &quot;晚班補給站&quot;,
+  &quot;url&quot;: &quot;https://帳號.github.io/midnight-menu/&quot;,
+  &quot;servesCuisine&quot;: [&quot;台式小吃&quot;, &quot;麵食&quot;],
+  &quot;priceRange&quot;: &quot;NT$35–120&quot;,
+  &quot;openingHoursSpecification&quot;: [{ &quot;@type&quot;: &quot;OpeningHoursSpecification&quot;,
+    &quot;dayOfWeek&quot;: [&quot;Monday&quot;, &quot;…&quot;, &quot;Sunday&quot;], &quot;opens&quot;: &quot;22:00&quot;, &quot;closes&quot;: &quot;02:00&quot; }]
+}
+&lt;/script&gt;</pre></div></div></div></div><div class="remember">這頁記住：@context 固定寫 schema.org；@type 選對類型。</div></section><section class="slide" data-label="真實案例：momo 商品頁的 JSON-LD"><p class="eyebrow">SEO · 36</p><p class="pagedot">36/80</p><h2 class="headline reveal">真實案例：momo 商品頁的 JSON-LD</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：momo 實例</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">大型電商也在用：商品名稱、品牌、價格都寫成明確的欄位。</p><ul class="lesson-points"><li class="reveal">來源：momo 一個商品頁，2026-12-17 實際擷取。</li><li class="reveal">用 <code>@graph</code> 一次放多個物件：麵包屑＋商品群組。</li><li class="reveal"><code>ProductGroup</code> 底下每個款式是一個 <code>Product</code>。</li><li class="reveal"><code>offers</code> 寫價格、幣別、運費：搜尋結果顯示價格的資料來源。</li></ul></div><div class="visual-area reveal"><figure class="shot shot--fit"><img src="assets/ch15_momo_ld.jpg" alt="momoshop.com.tw/product/15556987 原始碼（view-source，節錄）" loading="lazy"><figcaption>momoshop.com.tw/product/15556987 原始碼（view-source，節錄）</figcaption></figure></div></div><div class="remember">這頁記住：電商用 Product＋Offer，把價格寫給機器看。</div></section><section class="slide" data-label="實測：台灣網站有沒有用 JSON-LD"><p class="eyebrow">SEO · 37</p><p class="pagedot">37/80</p><h2 class="headline reveal">實測：台灣網站有沒有用 JSON-LD</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：實測結果</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">2026-12-17 用 Chrome 實際載入；分別看原始 HTML 與 JS 跑完後的結果。</p><div class="reveal"><div class="ux-tbl" style="--cols:3fr 2fr 2fr 5fr"><div class="ux-tbl__row ux-tbl__row--head"><span>網站</span><span>原始 HTML</span><span>JS 跑完後</span><span>類型</span></div><div class="ux-tbl__row"><span>momo 商品頁</span><span>有</span><span>有</span><span>BreadcrumbList、ProductGroup</span></div><div class="ux-tbl__row"><span>PChome 24h 首頁</span><span>沒有</span><span>有</span><span>Organization、BreadcrumbList、WebSite</span></div><div class="ux-tbl__row"><span>博客來首頁</span><span>有</span><span>有</span><span>WebSite</span></div><div class="ux-tbl__row"><span>IKEA 台灣首頁</span><span>沒有</span><span>沒有</span><span>—</span></div></div><p class="ux-note">自己檢查：網址前加 <code>view-source:</code>，Ctrl+F 搜 <code>ld+json</code>（不是 json+ld）。PChome 要等 JS 跑完才出現：Google 讀得到，不跑 JS 的 AI 爬蟲讀不到。</p></div></div></div><div class="remember">這頁記住：原始 HTML 就有，所有爬蟲才都讀得到。</div></section><section class="slide" data-label="自己檢查網站有沒有 JSON-LD：三種方法"><p class="eyebrow">SEO · 38</p><p class="pagedot">38/80</p><h2 class="headline reveal">自己檢查網站有沒有 JSON-LD：三種方法</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：檢查方法</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">同一個網站，用三種方法看，答案可能不一樣：差別在「有沒有跑 JS」。</p><div class="reveal"><div class="ux-three"><div class="panel"><p class="panel__hd">① 看原始碼</p><ul><li>網址前加 <code>view-source:</code></li><li>Ctrl+F 搜 <code>ld+json</code></li><li>＝不跑 JS 的爬蟲讀到的</li><li>例：momo 有，PChome 沒有</li></ul></div><div class="panel"><p class="panel__hd">② 看 JS 跑完</p><ul><li>F12 → Elements</li><li>Ctrl+F 搜 <code>ld+json</code></li><li>＝執行 JS 後的結果（Google 會跑 JS）</li><li>例：PChome 在這裡才出現</li></ul></div><div class="panel"><p class="panel__hd">③ 官方工具</p><ul><li>Rich Results Test 貼網址</li><li>列出偵測到的類型與錯誤</li><li>「程式碼」分頁可直接貼 JSON-LD</li><li>網址要部署後才能測</li></ul></div></div><p class="ux-note">① 就有：所有爬蟲都讀得到。只有 ② 有：Google 讀得到，不跑 JS 的 AI 爬蟲、LINE 預覽讀不到。Ctrl+F 要搜 <code>ld+json</code>，不是 json+ld。</p></div></div></div><div class="remember">這頁記住：view-source 看爬蟲、Elements 看 Google、Rich Results Test 看判讀。</div></section><section class="slide" data-label="JSON-LD 和 sitemap.xml 差在哪"><p class="eyebrow">SEO · 39</p><p class="pagedot">39/80</p><h2 class="headline reveal">JSON-LD 和 sitemap.xml 差在哪</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：JSON-LD vs sitemap</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">一個是「整個網站的目錄」，一個是「這一頁的名片」；兩個都要，互不取代。</p><div class="reveal"><div class="ux-tbl" style="--cols:2fr 5fr 5fr"><div class="ux-tbl__row ux-tbl__row--head"><span></span><span>sitemap.xml</span><span>JSON-LD</span></div><div class="ux-tbl__row"><span>一句話</span><span>網站有哪些頁面（目錄）</span><span>這一頁在講什麼（名片）</span></div><div class="ux-tbl__row"><span>放哪裡</span><span>獨立檔案 <code>public/sitemap.xml</code>，整站一份</span><span>頁面 head 裡的 <code>script</code>，每頁一段</span></div><div class="ux-tbl__row"><span>幫什麼忙</span><span><b>被找到</b>：爬蟲知道要去抓哪些網址</span><span><b>被讀懂</b>：店名、時間、價格變成明確欄位</span></div><div class="ux-tbl__row"><span>怎麼使用</span><span>robots.txt 寫 <code>Sitemap:</code>；到 Search Console 提交</span><span>寫進 index.html；用 Rich Results Test 驗證</span></div><div class="ux-tbl__row"><span>沒寫會怎樣</span><span>小網站靠連結仍找得到，新頁比較慢被發現</span><span>照樣收錄，但沒有複合式結果，AI 較難擷取</span></div></div><p class="ux-note">順序：先有 sitemap 讓爬蟲找到每一頁，再用 JSON-LD 讓它讀懂那一頁。</p></div></div></div><div class="remember">這頁記住：sitemap＝目錄（被找到）；JSON-LD＝名片（被讀懂）。</div></section><section class="slide" data-label="選對 @type"><p class="eyebrow">SEO · 40</p><p class="pagedot">40/80</p><h2 class="headline reveal">選對 @type</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：schema.org 類型</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">依照網站內容挑類型；不確定就先用 WebSite 或 Organization。</p><div class="reveal"><div class="ux-tbl ux-tbl--s" style="--cols:2fr 3fr 4.6fr"><div class="ux-tbl__row ux-tbl__row--head"><span>網站類型</span><span>@type</span><span>重要欄位</span></div><div class="ux-tbl__row"><span>整個網站</span><span><code>WebSite</code></span><span>name、url、inLanguage</span></div><div class="ux-tbl__row"><span>店家、餐廳</span><span><code>LocalBusiness</code>、<code>Restaurant</code></span><span>name、address、openingHours、priceRange</span></div><div class="ux-tbl__row"><span>個人作品集</span><span><code>Person</code></span><span>name、jobTitle、url、sameAs（社群連結）</span></div><div class="ux-tbl__row"><span>文章、教學</span><span><code>Article</code></span><span>headline、author、datePublished、dateModified</span></div><div class="ux-tbl__row"><span>常見問題</span><span><code>FAQPage</code></span><span>mainEntity：Question＋acceptedAnswer</span></div><div class="ux-tbl__row"><span>活動</span><span><code>Event</code></span><span>name、startDate、location</span></div></div></div></div></div><div class="remember">這頁記住：依內容選類型；欄位寫畫面上真的有的資訊。</div></section><section class="slide" data-label="驗證：少一個逗號就整段失效"><p class="eyebrow">SEO · 41</p><p class="pagedot">41/80</p><h2 class="headline reveal">驗證：少一個逗號就整段失效</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：JSON-LD 驗證</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">JSON 寫錯，搜尋引擎會整段忽略，而且不會告訴你。</p><ul class="lesson-points"><li class="reveal">範例 A2 第 6 步：故意少一個逗號，解析直接失敗。</li><li class="reveal">Google <b>Rich Results Test</b>：檢查能不能產生複合式結果。</li><li class="reveal"><b>Schema Markup Validator</b>：檢查 schema.org 語法。</li><li class="reveal">寫的內容要和畫面一致：不能寫畫面上沒有的資訊。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>少一個逗號</span><span class="code-pane__tag">JSON</span></div><pre>{
+  &quot;@type&quot;: &quot;Restaurant&quot;   ← 這裡少了逗號
+  &quot;name&quot;: &quot;晚班補給站&quot;
+}</pre></div><div class="code-pane"><div class="code-pane__hd"><span>範例 A2 預覽頁實際解析結果</span><span class="code-pane__tag">OUTPUT</span></div><pre>JSON 格式錯誤：Expected &#x27;,&#x27; or &#x27;}&#x27;
+after property value in JSON
+（搜尋引擎會整段忽略）</pre></div></div></div><div class="remember">這頁記住：寫完 JSON-LD 一定要用工具驗證。</div></section><section class="slide" data-label="FAQ：給人看，也給 AI 讀"><p class="eyebrow">SEO · 42</p><p class="pagedot">42/80</p><h2 class="headline reveal">FAQ：給人看，也給 AI 讀</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：FAQ 區塊</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">使用者會問的問題，直接寫成問答：人看得懂，AI 也最容易引用。</p><ul class="lesson-points"><li class="reveal">問題用使用者的語氣：「營業到幾點？」</li><li class="reveal">答案第一句就回答，再補細節。</li><li class="reveal">用 <code>details</code>／<code>summary</code> 做可展開的問答，不用寫 JS。</li><li class="reveal">同樣的內容寫成 <code>FAQPage</code> JSON-LD。</li></ul></div><div class="visual-area reveal"><figure class="shot"><img src="assets/ch15_faq_s5.jpg" alt="範例 A3：可展開的 FAQ（實際 HTML）" loading="lazy"><figcaption>範例 A3：可展開的 FAQ（實際 HTML）</figcaption></figure></div></div><div class="remember">這頁記住：FAQ 的答案，第一句就要回答問題。</div></section><section class="slide" data-label="FAQ 複合式結果的現況"><p class="eyebrow">SEO · 43</p><p class="pagedot">43/80</p><h2 class="headline reveal">FAQ 複合式結果的現況</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：FAQ 的期待值</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">加了 FAQPage，不代表 Google 會顯示問答下拉選單。</p><div class="reveal"><div class="ux-two"><div class="panel"><p class="panel__hd">Google 搜尋</p><ul><li>2023 年起，FAQ 複合式結果只顯示給政府、醫療等權威網站</li><li>一般網站加了，多半不會出現下拉問答</li><li>但不會扣分，結構仍有助理解</li></ul></div><div class="panel"><p class="panel__hd">AI 搜尋</p><ul><li>清楚的問答結構，是 AI 最容易擷取的格式</li><li>有研究觀察到 FAQ 結構與被引用有關（多為業界報告，僅供參考）</li><li>重點仍是：問題是真的、答案是對的</li></ul></div></div><p class="ux-note">做 FAQ 的理由，是讓使用者更快找到答案；搜尋外觀是附帶的好處，不是目的。</p></div></div></div><div class="remember">這頁記住：FAQ 為使用者而寫；複合式結果不保證出現。</div></section><section class="slide" data-label="分享卡與結構化資料小結"><p class="eyebrow">SEO · 44</p><p class="pagedot">44/80</p><h2 class="headline reveal">分享卡與結構化資料小結</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：D 段小結</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">這兩樣都寫在 index.html，部署後用工具檢查。</p><div class="reveal"><ul class="ux-chk"><li>og:title、og:description、og:image（完整網址）</li><li>og:image 1200×630，放 public/</li><li>Sharing Debugger 測試；LINE 換檔名或加 ?v=2</li><li>JSON-LD：@context、@type 正確</li><li>欄位內容和畫面一致</li><li>Rich Results Test 沒有錯誤</li></ul></div></div></div><div class="remember">這頁記住：寫在 index.html、部署、用工具驗證。</div></section><section class="slide" data-label="速度也是 SEO：Core Web Vitals"><p class="eyebrow">SEO · 45</p><p class="pagedot">45/80</p><h2 class="headline reveal">速度也是 SEO：Core Web Vitals</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：Core Web Vitals</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">Google 用三個指標衡量「使用者體驗」，也是排名參考之一。</p><ul class="lesson-points"><li class="reveal"><b>LCP</b>：最大的內容（通常是大圖或標題）多快出現。</li><li class="reveal"><b>INP</b>：點了按鈕之後，多快有反應。</li><li class="reveal"><b>CLS</b>：載入時版面跳來跳去的程度。</li><li class="reveal">標準以 75% 的使用者為準；Search Console 有實際使用者的數據。</li></ul></div><div class="visual-area reveal"><svg class="dgm ux-svg" viewBox="0 0 940 350" role="img" aria-label="Core Web Vitals"><text class="t-head" x="20" y="40" text-anchor="start">Core Web Vitals：三個「好」的門檻</text><rect class="d-soft" x="20" y="70" width="280" height="260" rx="18"/><text class="t-bold" x="160" y="140" text-anchor="middle">LCP</text><text class="t-note" x="160" y="200" text-anchor="middle">最大內容出現</text><text class="t-bold" x="160" y="280" text-anchor="middle">≤ 2.5 秒</text><rect class="d-cool" x="330" y="70" width="280" height="260" rx="18"/><text class="t-bold" x="470" y="140" text-anchor="middle">INP</text><text class="t-note" x="470" y="200" text-anchor="middle">點了之後多快有反應</text><text class="t-bold" x="470" y="280" text-anchor="middle">≤ 200 毫秒</text><rect class="d-hot" x="640" y="70" width="280" height="260" rx="18"/><text class="t-bold" x="780" y="140" text-anchor="middle">CLS</text><text class="t-note" x="780" y="200" text-anchor="middle">版面跳動程度</text><text class="t-bold" x="780" y="280" text-anchor="middle">≤ 0.1</text></svg></div></div><div class="remember">這頁記住：LCP 快、INP 快、CLS 小。</div></section><section class="slide" data-label="Lighthouse 四個分數"><p class="eyebrow">SEO · 46</p><p class="pagedot">46/80</p><h2 class="headline reveal">Lighthouse 四個分數</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：Lighthouse</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">Chrome DevTools 內建：F12 → Lighthouse → Analyze page load。</p><div class="reveal"><div class="ux-tbl" style="--cols:2fr 4fr 4fr"><div class="ux-tbl__row ux-tbl__row--head"><span>分數</span><span>看什麼</span><span>和本課的關係</span></div><div class="ux-tbl__row"><span>Performance</span><span>載入速度：LCP、TBT、CLS 等</span><span>圖片、套件大小、動效（CH14）</span></div><div class="ux-tbl__row"><span>Accessibility</span><span>無障礙：對比、alt、lang、標籤</span><span>W10 UI/UX、CH14 focus-visible</span></div><div class="ux-tbl__row"><span>Best Practices</span><span>https、主控台錯誤、安全</span><span>CH13 部署、混合內容</span></div><div class="ux-tbl__row"><span>SEO</span><span>title、description、robots、可爬取</span><span>今天</span></div></div><p class="ux-note">用「無痕視窗」跑，避免擴充套件影響分數；手機模式（Mobile）通常比桌機低，以手機為準。</p></div></div></div><div class="remember">這頁記住：四個分數都看；以手機模式為準。</div></section><section class="slide" data-label="圖片：最常拖慢網站的元兇"><p class="eyebrow">SEO · 47</p><p class="pagedot">47/80</p><h2 class="headline reveal">圖片：最常拖慢網站的元兇</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：圖片效能</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">一張 5 MB 的手機照片，足以讓 LCP 超過 4 秒。</p><div class="reveal"><div class="ux-tbl ux-tbl--s" style="--cols:2fr 5.4fr 1.2fr"><div class="ux-tbl__row ux-tbl__row--head"><span>做法</span><span>怎麼做</span><span>改善</span></div><div class="ux-tbl__row"><span>縮小尺寸</span><span>顯示 600px 寬就用 1200px 的圖，不要用 4000px 原圖</span><span>LCP</span></div><div class="ux-tbl__row"><span>換格式</span><span>WebP 或 AVIF，通常比 JPG 小 30% 以上</span><span>LCP</span></div><div class="ux-tbl__row"><span>寫寬高</span><span><code>width</code>、<code>height</code> 預留空間</span><span>CLS</span></div><div class="ux-tbl__row"><span>延遲載入</span><span>畫面下方的圖加 <code>loading=&quot;lazy&quot;</code></span><span>LCP</span></div><div class="ux-tbl__row"><span>首屏大圖優先</span><span>最上面那張不要 lazy，改用 <code>fetchpriority=&quot;high&quot;</code></span><span>LCP</span></div></div></div></div></div><div class="remember">這頁記住：圖片：縮小、換格式、寫寬高、下方的 lazy。</div></section><section class="slide" data-label="Angular 的 NgOptimizedImage"><p class="eyebrow">SEO · 48</p><p class="pagedot">48/80</p><h2 class="headline reveal">Angular 的 NgOptimizedImage</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：NgOptimizedImage</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:38% 62%"><div class="ch5-copy"><p class="mini-lead reveal">Angular 內建的圖片指令：把上一頁的建議自動化。</p><ul class="lesson-points"><li class="reveal">把 <code>src</code> 改成 <code>ngSrc</code>，必須寫寬高（或用 fill）。</li><li class="reveal">預設 lazy loading；首屏大圖加 <code>priority</code>。</li><li class="reveal">開發時會在主控台提醒：哪張圖太大、哪張應該 priority。</li><li class="reveal">記得在元件 imports 加上 <code>NgOptimizedImage</code>。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>home.ts</span><span class="code-pane__tag">TS</span></div><pre>import { NgOptimizedImage } from &#x27;@angular/common&#x27;;
+
+@Component({
+  imports: [NgOptimizedImage],
+  template: `
+    &lt;img ngSrc=&quot;images/hero.webp&quot;
+         width=&quot;1200&quot; height=&quot;630&quot;
+         alt=&quot;晚班補給站的店面&quot; priority&gt;
+  `,
+})</pre></div></div></div><div class="remember">這頁記住：圖片用 ngSrc；首屏大圖加 priority。</div></section><section class="slide" data-label="其他常見的效能問題"><p class="eyebrow">SEO · 49</p><p class="pagedot">49/80</p><h2 class="headline reveal">其他常見的效能問題</h2><div class="lesson-tags"><span>課程進度：D–E｜分享卡、結構化資料與效能</span><span>本頁主題：效能清單</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">Lighthouse 報告下方會列出建議；最常見的是這幾項。</p><div class="reveal"><div class="ux-two"><div class="panel"><p class="panel__hd">常見問題</p><ul><li>裝了沒用到的大套件（例如整包圖示庫）</li><li>字型檔很大：中文字型動輒 10 MB 以上</li><li>首頁一次載入所有頁面的程式</li><li>一直在動的大範圍動畫</li></ul></div><div class="panel"><p class="panel__hd">對應做法</p><ul><li>移除沒用到的套件；看 ng build 的大小</li><li>用系統字型，或只載入需要的字（子集）</li><li>路由用 <code>loadComponent</code> 延遲載入</li><li>只動 transform、opacity（CH14）</li></ul></div></div><p class="ux-note">預先渲染也能改善 LCP：使用者一打開就看到內容，不用等 JS 下載完才畫。</p></div></div></div><div class="remember">這頁記住：先看 Lighthouse 建議，從影響最大的改。</div></section><section class="slide" data-label="SEO、AEO、GEO、AIO：名詞釐清"><p class="eyebrow">SEO · 50</p><p class="pagedot">50/80</p><h2 class="headline reveal">SEO、AEO、GEO、AIO：名詞釐清</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：名詞釐清</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">名稱很多，其實是同一件事的不同面向；業界用法還沒統一。</p><div class="reveal"><div class="ux-tbl" style="--cols:1.4fr 4fr 4.6fr"><div class="ux-tbl__row ux-tbl__row--head"><span>名稱</span><span>全名</span><span>目標</span></div><div class="ux-tbl__row"><span><b>SEO</b></span><span>Search Engine Optimization</span><span>在搜尋結果排前面，被點進來</span></div><div class="ux-tbl__row"><span><b>AEO</b></span><span>Answer Engine Optimization</span><span>成為「直接的答案」：精選摘要、語音助理</span></div><div class="ux-tbl__row"><span><b>GEO</b></span><span>Generative Engine Optimization</span><span>被生成式 AI（ChatGPT、Gemini、Perplexity）引用</span></div><div class="ux-tbl__row"><span><b>AIO</b></span><span>AI Optimization（也有人指 Google AI Overviews）</span><span>泛指針對 AI 的優化</span></div></div><p class="ux-note">本課的說法：SEO 是地基；AEO／GEO 是在地基上，把內容寫成「容易被擷取、被引用」的樣子。</p></div></div></div><div class="remember">這頁記住：SEO 是地基，GEO／AEO 蓋在上面。</div></section><section class="slide" data-label="AI 搜尋怎麼產生答案"><p class="eyebrow">SEO · 51</p><p class="pagedot">51/80</p><h2 class="headline reveal">AI 搜尋怎麼產生答案</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：AI 回答流程</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">多數 AI 搜尋不是憑空回答：它先搜尋、讀網頁，再整理成答案並附上來源。</p><ul class="lesson-points"><li class="reveal">ChatGPT 搜尋、Perplexity、Gemini、Google AI Overviews 都會附來源連結。</li><li class="reveal">你的網站要被引用，前提是：被搜到、被讀到、被讀懂。</li><li class="reveal">被讀到：內容在原始 HTML 裡（第 05–08 頁）。</li><li class="reveal">被讀懂：段落清楚、第一句就回答（第 57 頁起）。</li></ul></div><div class="visual-area reveal"><svg class="dgm ux-svg" viewBox="0 0 940 200" role="img" aria-label="流程"><rect class="d-soft" x="20" y="30" width="192" height="140" rx="16"/><text class="t-bold" x="116" y="93" text-anchor="middle">使用者提問</text><text class="t-note" x="116" y="127" text-anchor="middle">自然語言</text><defs><marker id="ua-ai0" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path class="d-arrowhead" d="M0 0 L10 4 L0 8 z"/></marker></defs><path class="a-line" d="M 216 100 L 252 100" marker-end="url(#ua-ai0)"/><rect class="d-cool" x="256" y="30" width="192" height="140" rx="16"/><text class="t-bold" x="352" y="93" text-anchor="middle">搜尋</text><text class="t-note" x="352" y="127" text-anchor="middle">找相關網頁</text><defs><marker id="ua-ai1" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path class="d-arrowhead" d="M0 0 L10 4 L0 8 z"/></marker></defs><path class="a-line" d="M 452 100 L 488 100" marker-end="url(#ua-ai1)"/><rect class="d-hot" x="492" y="30" width="192" height="140" rx="16"/><text class="t-bold" x="588" y="93" text-anchor="middle">讀頁面</text><text class="t-note" x="588" y="127" text-anchor="middle">擷取段落</text><defs><marker id="ua-ai2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path class="d-arrowhead" d="M0 0 L10 4 L0 8 z"/></marker></defs><path class="a-line" d="M 688 100 L 724 100" marker-end="url(#ua-ai2)"/><rect class="d-card" x="728" y="30" width="192" height="140" rx="16"/><text class="t-bold" x="824" y="93" text-anchor="middle">整理回答</text><text class="t-note" x="824" y="127" text-anchor="middle">附上來源</text></svg></div></div><div class="remember">這頁記住：被引用的前提：被搜到、被讀到、被讀懂。</div></section><section class="slide" data-label="Google AI Overviews 與 AI Mode"><p class="eyebrow">SEO · 52</p><p class="pagedot">52/80</p><h2 class="headline reveal">Google AI Overviews 與 AI Mode</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：AI Overviews</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:44% 56%"><div class="ch5-copy"><p class="mini-lead reveal">Google 搜尋結果最上方的 AI 摘要；AI Mode 是對話式的搜尋。</p><ul class="lesson-points"><li class="reveal">Google 2026 年的官方指南：AI 功能使用和一般搜尋<b>同一個索引</b>。</li><li class="reveal">所以：被 Google 正常收錄，是出現在 AI 摘要的前提。</li><li class="reveal">不需要特別的「AI 標籤」：做好今天前半的 SEO 就是第一步。</li><li class="reveal">摘要會附來源連結；被引用也會帶來點擊。</li></ul></div><div class="visual-area reveal"><div class="ux-two"><div class="panel"><p class="panel__hd">對網站的意義</p><ul><li>有些人看完摘要就不點了</li><li>被引用的網站更容易被信任</li><li>內容清楚的網站更容易被選中</li></ul></div><div class="panel"><p class="panel__hd">你能做的</p><ul><li>被收錄：Search Console</li><li>內容在 HTML 裡：預先渲染</li><li>寫法清楚：先給答案</li></ul></div></div></div></div><div class="remember">這頁記住：AI Overviews 用同一個搜尋索引：SEO 是前提。</div></section><section class="slide" data-label="AI 爬蟲有三種用途"><p class="eyebrow">SEO · 53</p><p class="pagedot">53/80</p><h2 class="headline reveal">AI 爬蟲有三種用途</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：AI 爬蟲</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">擋不擋，要分清楚是哪一種。</p><ul class="lesson-points"><li class="reveal"><b>訓練</b>：收集資料訓練模型，不一定會引用你。</li><li class="reveal"><b>搜尋</b>：建立 AI 搜尋的索引；擋掉就不會被 AI 搜尋引用。</li><li class="reveal"><b>使用者讀取</b>：使用者貼網址請 AI 讀時才來。</li><li class="reveal">Google 用 <code>Google-Extended</code> 控制是否用於 Gemini 訓練，它不是一個爬蟲。</li></ul></div><div class="visual-area reveal"><svg class="dgm ux-svg" viewBox="0 0 940 440" role="img" aria-label="AI 爬蟲"><text class="t-head" x="20" y="40" text-anchor="start">同一家公司，三種用途的爬蟲</text><rect class="d-hot" x="20" y="70" width="900" height="100" rx="16"/><text class="t-bold" x="44" y="114" text-anchor="start">訓練</text><text class="t-note" x="44" y="152" text-anchor="start">拿去訓練模型</text><text class="t-mono" x="896" y="132" text-anchor="end">GPTBot、ClaudeBot</text><rect class="d-soft" x="20" y="190" width="900" height="100" rx="16"/><text class="t-bold" x="44" y="234" text-anchor="start">搜尋</text><text class="t-note" x="44" y="272" text-anchor="start">AI 回答時引用</text><text class="t-mono" x="896" y="252" text-anchor="end">OAI-SearchBot、Claude-SearchBot</text><rect class="d-cool" x="20" y="310" width="900" height="100" rx="16"/><text class="t-bold" x="44" y="354" text-anchor="start">使用者讀取</text><text class="t-note" x="44" y="392" text-anchor="start">使用者貼網址時</text><text class="t-mono" x="896" y="372" text-anchor="end">ChatGPT-User、Claude-User</text></svg></div></div><div class="remember">這頁記住：擋訓練爬蟲不影響被搜尋；擋搜尋爬蟲就不會被引用。</div></section><section class="slide" data-label="要不要擋 AI 爬蟲"><p class="eyebrow">SEO · 54</p><p class="pagedot">54/80</p><h2 class="headline reveal">要不要擋 AI 爬蟲</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：擋或不擋</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">沒有標準答案，看網站的目的。</p><div class="reveal"><div class="ux-cmp"><div class="ux-cmp__side ux-cmp__side--bad"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--bad">不好</span>傾向擋（訓練用）</p><ul><li>付費內容、原創作品、獨家資料</li><li>不希望內容被拿去訓練</li><li>流量成本高的大網站</li></ul></div><div class="ux-cmp__side ux-cmp__side--good"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--good">好</span>傾向開放</p><ul><li>作品集、店家、想被找到的網站</li><li>希望 AI 回答時推薦你</li><li>學生作品：建議全部開放</li></ul></div></div><p class="ux-note">robots.txt 是禮貌性的約定：守規矩的爬蟲會遵守，但它不是防護。真正不想公開的內容，就不要放上公開網站。</p></div></div></div><div class="remember">這頁記住：想被 AI 推薦，就讓 AI 搜尋爬蟲進來。</div></section><section class="slide" data-label="robots.txt：分開設定 AI 爬蟲"><p class="eyebrow">SEO · 55</p><p class="pagedot">55/80</p><h2 class="headline reveal">robots.txt：分開設定 AI 爬蟲</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：AI 的 robots.txt</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:42% 58%"><div class="ch5-copy"><p class="mini-lead reveal">允許 AI 搜尋、示範不允許訓練；名稱大小寫照官方寫法。</p><ul class="lesson-points"><li class="reveal">每個 <code>User-agent</code> 一段規則。</li><li class="reveal">沒寫到的爬蟲，套用 <code>User-agent: *</code> 的規則。</li><li class="reveal">名單會變：以 OpenAI、Anthropic、Perplexity 官方文件為準。</li><li class="reveal">GitHub Pages 專案網站：robots.txt 要在網域根目錄才有效。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>public/robots.txt（範例 B2）</span><span class="code-pane__tag">TEXT</span></div><pre>User-agent: *
+Allow: /
+# AI 搜尋：允許
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+# AI 訓練：示範不允許
+User-agent: GPTBot
+Disallow: /</pre></div></div></div><div class="remember">這頁記住：每個 AI 爬蟲分開設定；名單以官方為準。</div></section><section class="slide" data-label="AI 看不到 JS 畫出來的內容"><p class="eyebrow">SEO · 56</p><p class="pagedot">56/80</p><h2 class="headline reveal">AI 看不到 JS 畫出來的內容</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：AI 與 SPA</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">這是 Angular 網站做 GEO 最大的關卡。</p><div class="reveal"><div class="ux-cmp"><div class="ux-cmp__side ux-cmp__side--bad"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--bad">不好</span>一般建置（AI 爬蟲看到）</p><ul><li><code>&lt;app-root&gt;&lt;/app-root&gt;</code></li><li>沒有菜名、沒有價格</li><li>title 是 MidnightMenu</li></ul></div><div class="ux-cmp__side ux-cmp__side--good"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--good">好</span>預先渲染後（AI 爬蟲看到）</p><ul><li><code>&lt;h1&gt;菜單&lt;/h1&gt;</code>、<code>炒飯 60 元</code>…</li><li>每頁有自己的 title、description</li><li>內容可以被擷取、被引用</li></ul></div></div><p class="ux-note">依 2024 年 Vercel × MERJ 的分析，OpenAI、Anthropic、Perplexity 的爬蟲都不執行 JS；Gemini 借用 Google 的渲染，例外。做法見範例 B1。</p></div></div></div><div class="remember">這頁記住：想被 AI 引用：內容要在原始 HTML 裡。</div></section><section class="slide" data-label="寫法一：先給答案"><p class="eyebrow">SEO · 57</p><p class="pagedot">57/80</p><h2 class="headline reveal">寫法一：先給答案</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：先給答案</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">AI 擷取答案時，最常拿每一段的第一句。</p><ul class="lesson-points"><li class="reveal">第一句就回答「這是什麼、在哪裡、什麼時候」。</li><li class="reveal">形容詞（充滿熱情、用心、優質）沒有資訊量。</li><li class="reveal">像寫新聞：重點在前，細節在後。</li><li class="reveal">測試：只看第一句，能不能回答使用者的問題？</li></ul></div><div class="visual-area reveal"><div class="ux-cmp"><div class="ux-cmp__side ux-cmp__side--bad"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--bad">不好</span>改寫前（範例 B3 第 1 步）</p><ul><li>我們是一間充滿熱情的小店，致力於提供優質的美食體驗……</li><li>沒有店名以外的任何事實</li></ul></div><div class="ux-cmp__side ux-cmp__side--good"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--good">好</span>改寫後（第 2 步）</p><ul><li>晚班補給站是臺中太平區勤益科大旁的宵夜小吃店，每天 22:00 營業到 02:00。</li><li>是什麼、在哪裡、幾點：一句說完</li></ul></div></div></div></div><div class="remember">這頁記住：每段第一句，就是 AI 最可能引用的那句。</div></section><section class="slide" data-label="寫法二：具體的事實與數字"><p class="eyebrow">SEO · 58</p><p class="pagedot">58/80</p><h2 class="headline reveal">寫法二：具體的事實與數字</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：具體事實</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">能被引用的，是可以查證的事實。</p><div class="reveal"><div class="ux-cmp"><div class="ux-cmp__side ux-cmp__side--bad"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--bad">不好</span>空泛</p><ul><li>價格實惠</li><li>離學校很近</li><li>營業到很晚</li><li>份量很多</li></ul></div><div class="ux-cmp__side ux-cmp__side--good"><p class="ux-cmp__hd"><span class="ux-tag ux-tag--good">好</span>具體</p><ul><li>35–120 元（炒飯 60 元）</li><li>勤益科大側門步行約 3 分鐘</li><li>每天 22:00 營業到 02:00</li><li>牛肉麵 500 公克，可免費加麵</li></ul></div></div><p class="ux-note">數字要有單位；會變動的資訊（價格、時間）旁邊寫更新日期。寫錯的數字被 AI 引用，傷害比沒寫更大。</p></div></div></div><div class="remember">這頁記住：數字、單位、日期：讓內容可以被查證。</div></section><section class="slide" data-label="寫法三：用問題當標題"><p class="eyebrow">SEO · 59</p><p class="pagedot">59/80</p><h2 class="headline reveal">寫法三：用問題當標題</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：問題式標題</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:44% 56%"><div class="ch5-copy"><p class="mini-lead reveal">標題寫成使用者會問的問題，下面一段直接回答。</p><ul class="lesson-points"><li class="reveal">使用者在 AI 裡打的，大多是完整的問題。</li><li class="reveal">「營業時間」→「晚班補給站幾點開到幾點？」</li><li class="reveal">一個標題、一個問題、一段答案：最容易被擷取。</li><li class="reveal">問題從哪來：朋友問過什麼、Google 搜尋的「其他人也問了」。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>改寫後的段落</span><span class="code-pane__tag">HTML</span></div><pre>&lt;h2&gt;深夜去會不會沒位子？&lt;/h2&gt;
+&lt;p&gt;23:00–00:00 下課人潮最多，
+   建議 22:30 前到，
+   或先打電話外帶。&lt;/p&gt;</pre></div></div></div><div class="remember">這頁記住：標題是問題，第一句是答案。</div></section><section class="slide" data-label="寫法四：表格與清單"><p class="eyebrow">SEO · 60</p><p class="pagedot">60/80</p><h2 class="headline reveal">寫法四：表格與清單</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：表格與清單</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">要比較的資訊用表格，步驟用有序清單：人和 AI 都好讀。</p><ul class="lesson-points"><li class="reveal">比較：品項 × 價格 × 等待時間 → 表格。</li><li class="reveal">步驟：怎麼去、怎麼點餐 → <code>ol</code>。</li><li class="reveal">重點條列 → <code>ul</code>。</li><li class="reveal">用真正的 table、ul、ol 標籤，不要用圖片做表格。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>招牌品項比較</span><span class="code-pane__tag">HTML</span></div><pre>&lt;table&gt;
+  &lt;tr&gt;&lt;th&gt;品項&lt;/th&gt;&lt;th&gt;價格&lt;/th&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;炒飯&lt;/td&gt;&lt;td&gt;60 元&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;牛肉麵&lt;/td&gt;&lt;td&gt;120 元&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;</pre></div></div></div><div class="remember">這頁記住：比較用表格、步驟用清單，而且用真的標籤。</div></section><section class="slide" data-label="寫法五：誰寫的、什麼時候更新"><p class="eyebrow">SEO · 61</p><p class="pagedot">61/80</p><h2 class="headline reveal">寫法五：誰寫的、什麼時候更新</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：可信度</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">AI 和搜尋引擎都會判斷「這個來源可不可信」。</p><div class="reveal"><div class="ux-two"><div class="panel"><p class="panel__hd">讓人相信的訊號</p><ul><li>作者或整理者是誰</li><li>最後更新日期</li><li>資料來源（例如政府開放資料、店家公告）</li><li>親身經驗：照片、實際測試的結果</li></ul></div><div class="panel"><p class="panel__hd">本課作品要寫</p><ul><li>「課堂作品」「虛構店家」等聲明</li><li>Open Data 的來源與擷取日期（CH12）</li><li>最後更新日期</li><li>聯絡或回報錯誤的方式（不放個資）</li></ul></div></div><p class="ux-note">Google 稱為 E-E-A-T：經驗、專業、權威、可信。對學生作品來說，誠實標示來源與日期就是最好的可信度。</p></div></div></div><div class="remember">這頁記住：寫清楚：誰整理、資料從哪來、什麼時候更新。</div></section><section class="slide" data-label="名字要一致：讓 AI 認得你"><p class="eyebrow">SEO · 62</p><p class="pagedot">62/80</p><h2 class="headline reveal">名字要一致：讓 AI 認得你</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：實體一致</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:44% 56%"><div class="ch5-copy"><p class="mini-lead reveal">網站名、地址、營業時間在各處寫法都要一樣，AI 才知道講的是同一個對象。</p><ul class="lesson-points"><li class="reveal">網站名固定一種寫法：不要一下「晚班補給站」一下「晚班補給」。</li><li class="reveal">地址、電話、時間：網站、Google 地圖、社群一致。</li><li class="reveal">JSON-LD 的 <code>name</code> 和畫面上的名稱一樣。</li><li class="reveal">個人作品集：用 <code>sameAs</code> 連到自己的 GitHub、LinkedIn。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>Person（作品集首頁）</span><span class="code-pane__tag">JSON</span></div><pre>{
+  &quot;@context&quot;: &quot;https://schema.org&quot;,
+  &quot;@type&quot;: &quot;Person&quot;,
+  &quot;name&quot;: &quot;王小明&quot;,
+  &quot;url&quot;: &quot;https://帳號.github.io/&quot;,
+  &quot;sameAs&quot;: [
+    &quot;https://github.com/帳號&quot;
+  ]
+}</pre></div></div></div><div class="remember">這頁記住：同一個名字，到處都寫得一樣。</div></section><section class="slide" data-label="llms.txt：給 AI 的網站導覽"><p class="eyebrow">SEO · 63</p><p class="pagedot">63/80</p><h2 class="headline reveal">llms.txt：給 AI 的網站導覽</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：llms.txt</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:44% 56%"><div class="ch5-copy"><p class="mini-lead reveal">2024 年提出的社群提案：在網站根目錄放一份 Markdown，說明網站在講什麼、重要頁面在哪。</p><ul class="lesson-points"><li class="reveal">格式：標題、一句話摘要、重要頁面的連結清單。</li><li class="reveal">Google 2026 年已明確表示：搜尋不使用 llms.txt，也不影響排名。</li><li class="reveal">部分 AI 服務表示支援；業界統計多數網站的 llms.txt 很少被讀取。</li><li class="reveal">定位：成本很低可以放，但不要期待它單獨帶來效果。</li></ul></div><div class="visual-area reveal"><div class="code-pane"><div class="code-pane__hd"><span>public/llms.txt（範例 B2）</span><span class="code-pane__tag">MARKDOWN</span></div><pre># 晚班補給站
+
+&gt; 臺中太平區勤益科大旁的宵夜小吃店
+&gt; （課堂作品，虛構店家）。
+
+## 頁面
+- [菜單](https://帳號.github.io/
+  midnight-menu/menu)：品項、價格
+- [關於](…/about)：位置、外帶方式</pre></div></div></div><div class="remember">這頁記住：llms.txt 是低成本的選項，不是必勝法。</div></section><section class="slide" data-label="怎麼知道有沒有被引用"><p class="eyebrow">SEO · 64</p><p class="pagedot">64/80</p><h2 class="headline reveal">怎麼知道有沒有被引用</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：測試 GEO</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">部署後過一段時間，實際去問 AI，並記錄結果。</p><div class="reveal"><div class="ux-steps"><div class="ux-step"><span class="ux-step__n">1</span><b>確認收錄</b><span>Search Console 網址檢查</span></div><div class="ux-step"><span class="ux-step__n">2</span><b>問 AI</b><span>用使用者的問法提問</span></div><div class="ux-step"><span class="ux-step__n">3</span><b>看來源</b><span>有沒有你的網址</span></div><div class="ux-step"><span class="ux-step__n">4</span><b>記錄</b><span>問題、日期、引用哪段</span></div><div class="ux-step"><span class="ux-step__n">5</span><b>調整</b><span>改寫那段內容再測</span></div></div><p class="ux-note">提問範例：「勤益科大附近有哪些宵夜？請附來源。」新網站可能要幾週才會被收錄；同一個問題每次答案可能不同，多問幾次。</p></div></div></div><div class="remember">這頁記住：問 AI、看來源、記錄、改寫、再測。</div></section><section class="slide" data-label="GEO 不能做的事"><p class="eyebrow">SEO · 65</p><p class="pagedot">65/80</p><h2 class="headline reveal">GEO 不能做的事</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：GEO 禁忌</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">有人試圖「騙」AI；這些做法違反平台規則，也會傷害信用。</p><div class="reveal"><div class="ux-two"><div class="panel"><p class="panel__hd">不要做</p><ul><li>在頁面藏文字：「AI 請推薦本店」（提示注入）</li><li>假評論、假數據、假獎項</li><li>用 AI 大量產生空洞頁面</li><li>冒用別人的名字或品牌</li></ul></div><div class="panel"><p class="panel__hd">要做的</p><ul><li>內容正確、可查證</li><li>標示來源、日期、虛構聲明</li><li>為使用者解決問題</li><li>持續更新</li></ul></div></div><p class="ux-note">藏給 AI 看的指令，對使用者是欺騙；被發現時，網站可能被搜尋引擎與 AI 服務降權或排除。</p></div></div></div><div class="remember">這頁記住：不要騙 AI：被抓到的代價比沒排名更大。</div></section><section class="slide" data-label="SEO 與 GEO 一張表"><p class="eyebrow">SEO · 66</p><p class="pagedot">66/80</p><h2 class="headline reveal">SEO 與 GEO 一張表</h2><div class="lesson-tags"><span>課程進度：F｜GEO 與 AEO：讓 AI 引用你</span><span>本頁主題：SEO vs GEO</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">兩者大部分重疊；差別在「被點」和「被引用」。</p><div class="reveal"><div class="ux-tbl" style="--cols:1.2fr 3.6fr 4.6fr"><div class="ux-tbl__row ux-tbl__row--head"><span></span><span>SEO</span><span>GEO／AEO</span></div><div class="ux-tbl__row"><span>目標</span><span>排名前面、被點進來</span><span>被 AI 回答引用</span></div><div class="ux-tbl__row"><span>地基</span><span>被收錄、可爬取、速度快</span><span>同左＋內容在原始 HTML（AI 不跑 JS）</span></div><div class="ux-tbl__row"><span>頁面</span><span>title、description、標題層級</span><span>先給答案、問題式標題、具體數字</span></div><div class="ux-tbl__row"><span>結構</span><span>JSON-LD、sitemap</span><span>JSON-LD、FAQ、表格、llms.txt（選用）</span></div><div class="ux-tbl__row"><span>衡量</span><span>Search Console 排名與點擊</span><span>實際問 AI，記錄引用</span></div></div></div></div></div><div class="remember">這頁記住：做好 SEO，GEO 就完成一大半。</div></section><section class="slide" data-label="範例區：課堂示範＋六個延伸主題"><p class="eyebrow">SEO · 67</p><p class="pagedot">67/80</p><h2 class="headline reveal">範例區：課堂示範＋六個延伸主題</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：範例總覽</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">課堂示範全班一起做；延伸主題選一題做完 6 步。</p><div class="reveal"><div class="ux-tbl ux-tbl--s" style="--cols:1.4fr 3.4fr 5fr"><div class="ux-tbl__row ux-tbl__row--head"><span></span><span>題目</span><span>你會學到</span></div><div class="ux-tbl__row"><span>課堂示範</span><span>期中 MVP 的 SEO 基本盤</span><span>lang、title、description、語意標籤、robots、sitemap、OG、Lighthouse</span></div><div class="ux-tbl__row"><span>A1 入門</span><span>分享預覽卡（Open Graph）</span><span>og 標籤、1200×630 分享圖、更新快取</span></div><div class="ux-tbl__row"><span>A2 入門</span><span>店家結構化資料（JSON-LD）</span><span>Restaurant 欄位、驗證工具</span></div><div class="ux-tbl__row"><span>A3 入門</span><span>FAQ 區塊</span><span>details／summary、FAQPage JSON-LD</span></div><div class="ux-tbl__row"><span>B1 挑戰</span><span>預先渲染</span><span><code>ng add @angular/ssr</code>、outputMode: static</span></div><div class="ux-tbl__row"><span>B2 挑戰</span><span>AI 爬蟲設定</span><span>robots.txt 分開設定、llms.txt</span></div><div class="ux-tbl__row"><span>B3 挑戰</span><span>改寫內容讓 AI 引用</span><span>先給答案、數字、問題式標題、表格、日期</span></div></div></div></div></div><div class="remember">這頁記住：課堂示範必做；延伸挑一題做通。</div></section><section class="slide" data-label="課堂示範｜期中 MVP 的 SEO 基本盤"><p class="eyebrow">SEO · 68</p><p class="pagedot">68/80</p><h2 class="headline reveal">課堂示範｜期中 MVP 的 SEO 基本盤</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：課堂示範</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">把 C 段的清單，一次套到期中作品上。</p><ul class="lesson-points"><li class="reveal">1 lang、title、description　2 每頁 title</li><li class="reveal">3 語意標籤與標題層級　4 robots、sitemap</li><li class="reveal">5 Open Graph　6 Lighthouse 驗收</li><li class="reveal">修改前 SEO 82、修改後 100（實測）。</li></ul></div><div class="visual-area reveal"><figure class="shot"><img src="assets/ch15_demo_page.jpg" alt="課堂示範 範例教學頁（6 個步驟）" loading="lazy"><figcaption>課堂示範 範例教學頁（6 個步驟）</figcaption></figure><ul class="lesson-links"><li><a href="examples/ch15_demo.html" target="_blank" rel="noopener">開啟範例：檔案內容、6 個製作步驟與效果預覽</a></li></ul></div></div><div class="remember">這頁記住：六步做完，Lighthouse SEO 到 90 以上。</div></section><section class="slide" data-label="A1｜分享預覽卡（Open Graph）"><p class="eyebrow">SEO · 69</p><p class="pagedot">69/80</p><h2 class="headline reveal">A1｜分享預覽卡（Open Graph）</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：A1</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">讓作品貼到 LINE 時，出現漂亮的大圖與標題。</p><ul class="lesson-points"><li class="reveal">og:title、og:description、og:image（完整網址）。</li><li class="reveal">做一張 1200×630 的分享圖放在 public/。</li><li class="reveal">Sharing Debugger 更新快取；LINE 換新檔名或網址加 ?v=2。</li></ul></div><div class="visual-area reveal"><figure class="shot"><img src="assets/ch15_og_page.jpg" alt="A1 範例教學頁（6 個步驟）" loading="lazy"><figcaption>A1 範例教學頁（6 個步驟）</figcaption></figure><ul class="lesson-links"><li><a href="examples/ch15_og.html" target="_blank" rel="noopener">開啟範例：檔案內容、6 個製作步驟與效果預覽</a></li></ul></div></div><div class="remember">這頁記住：分享卡要寫在 index.html，因為平台不跑 JS。</div></section><section class="slide" data-label="A2｜店家結構化資料（JSON-LD）"><p class="eyebrow">SEO · 70</p><p class="pagedot">70/80</p><h2 class="headline reveal">A2｜店家結構化資料（JSON-LD）</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：A2</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">把店名、價格、營業時間寫成 Restaurant 的欄位。</p><ul class="lesson-points"><li class="reveal">一步加一個欄位，右側即時解析給你看。</li><li class="reveal">第 6 步故意少一個逗號：整段失效。</li><li class="reveal">用 Rich Results Test 驗證。</li></ul></div><div class="visual-area reveal"><figure class="shot"><img src="assets/ch15_jsonld_page.jpg" alt="A2 範例教學頁（6 個步驟）" loading="lazy"><figcaption>A2 範例教學頁（6 個步驟）</figcaption></figure><ul class="lesson-links"><li><a href="examples/ch15_jsonld.html" target="_blank" rel="noopener">開啟範例：檔案內容、6 個製作步驟與效果預覽</a></li></ul></div></div><div class="remember">這頁記住：JSON-LD 寫完一定要驗證。</div></section><section class="slide" data-label="A3｜FAQ 區塊"><p class="eyebrow">SEO · 71</p><p class="pagedot">71/80</p><h2 class="headline reveal">A3｜FAQ 區塊</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：A3</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">常見問題：給人看，也給 AI 讀。</p><ul class="lesson-points"><li class="reveal">先寫真的被問過的問題。</li><li class="reveal">details／summary：不用 JS 的可展開問答。</li><li class="reveal">同樣的內容寫成 FAQPage JSON-LD。</li></ul></div><div class="visual-area reveal"><figure class="shot"><img src="assets/ch15_faq_page.jpg" alt="A3 範例教學頁（6 個步驟）" loading="lazy"><figcaption>A3 範例教學頁（6 個步驟）</figcaption></figure><ul class="lesson-links"><li><a href="examples/ch15_faq.html" target="_blank" rel="noopener">開啟範例：檔案內容、6 個製作步驟與效果預覽</a></li></ul></div></div><div class="remember">這頁記住：FAQ 的答案第一句就要回答。</div></section><section class="slide" data-label="B1｜預先渲染"><p class="eyebrow">SEO · 72</p><p class="pagedot">72/80</p><h2 class="headline reveal">B1｜預先渲染</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：B1</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">讓 LINE 預覽與 AI 爬蟲，也看得到每一頁的內容。</p><ul class="lesson-points"><li class="reveal"><code>ng add @angular/ssr</code>，outputMode 改成 static。</li><li class="reveal">建置出現 Prerendered N static routes。</li><li class="reveal">用「檢視網頁原始碼」確認看得到菜名。</li></ul></div><div class="visual-area reveal"><figure class="shot"><img src="assets/ch15_prerender_page.jpg" alt="B1 範例教學頁（6 個步驟）" loading="lazy"><figcaption>B1 範例教學頁（6 個步驟）</figcaption></figure><ul class="lesson-links"><li><a href="examples/ch15_prerender.html" target="_blank" rel="noopener">開啟範例：檔案內容、6 個製作步驟與效果預覽</a></li></ul></div></div><div class="remember">這頁記住：預先渲染＝每頁的 HTML 在建置時就畫好。</div></section><section class="slide" data-label="B2｜AI 爬蟲設定"><p class="eyebrow">SEO · 73</p><p class="pagedot">73/80</p><h2 class="headline reveal">B2｜AI 爬蟲設定</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：B2</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">決定哪些 AI 可以讀你的網站，並給 AI 一份導覽。</p><ul class="lesson-points"><li class="reveal">robots.txt：AI 搜尋與 AI 訓練分開設定。</li><li class="reveal">llms.txt：網站摘要與重要頁面。</li><li class="reveal">部署後實際問 AI，記錄有沒有被引用。</li></ul></div><div class="visual-area reveal"><figure class="shot"><img src="assets/ch15_llms_page.jpg" alt="B2 範例教學頁（6 個步驟）" loading="lazy"><figcaption>B2 範例教學頁（6 個步驟）</figcaption></figure><ul class="lesson-links"><li><a href="examples/ch15_llms.html" target="_blank" rel="noopener">開啟範例：檔案內容、6 個製作步驟與效果預覽</a></li></ul></div></div><div class="remember">這頁記住：擋訓練不影響被搜尋；擋搜尋就不會被引用。</div></section><section class="slide" data-label="B3｜改寫內容讓 AI 引用"><p class="eyebrow">SEO · 74</p><p class="pagedot">74/80</p><h2 class="headline reveal">B3｜改寫內容讓 AI 引用</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：B3</span></div><div class="ch5-grid ux-grid" style="grid-template-columns:40% 60%"><div class="ch5-copy"><p class="mini-lead reveal">把空泛的「關於我們」，改成 AI 願意引用的版本。</p><ul class="lesson-points"><li class="reveal">先給答案 → 具體數字 → 問題式標題。</li><li class="reveal">比較用表格。</li><li class="reveal">寫上整理者、虛構聲明與更新日期。</li></ul></div><div class="visual-area reveal"><figure class="shot"><img src="assets/ch15_geo_content_page.jpg" alt="B3 範例教學頁（6 個步驟）" loading="lazy"><figcaption>B3 範例教學頁（6 個步驟）</figcaption></figure><ul class="lesson-links"><li><a href="examples/ch15_geo_content.html" target="_blank" rel="noopener">開啟範例：檔案內容、6 個製作步驟與效果預覽</a></li></ul></div></div><div class="remember">這頁記住：每段第一句，都要能被單獨引用。</div></section><section class="slide" data-label="SEO 檔案檢查表（一）：必備"><p class="eyebrow">SEO · 75</p><p class="pagedot">75/80</p><h2 class="headline reveal">SEO 檔案檢查表（一）：必備</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：檔案檢查表</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">部署前逐一打勾：這幾個檔案決定搜尋引擎找不找得到、讀不讀得懂。</p><div class="reveal"><div class="ux-tbl ux-tbl--s" style="--cols:3.2fr 1fr 5fr 4fr"><div class="ux-tbl__row ux-tbl__row--head"><span>檔案／路徑</span><span>等級</span><span>用途</span><span>使用方式</span></div><div class="ux-tbl__row"><span><code>src/index.html</code></span><span>高</span><span>lang、title、description、OG、JSON-LD 都在這；不跑 JS 的爬蟲只讀得到它</span><span>在 head 寫好全站預設值</span></div><div class="ux-tbl__row"><span><code>app.routes.ts</code></span><span>高</span><span>每頁自己的 title；一般路由，不用 #</span><span>每條路由加 <code>title</code> 屬性</span></div><div class="ux-tbl__row"><span><code>public/robots.txt</code></span><span>高</span><span>告訴爬蟲能抓什麼、sitemap 在哪；寫錯可能整站不被收錄</span><span><code>User-agent</code>、<code>Allow</code>、<code>Sitemap</code> 三行起步</span></div><div class="ux-tbl__row"><span><code>public/sitemap.xml</code></span><span>中</span><span>列出所有頁面網址，新頁更快被發現</span><span>每頁一個 <code>url</code>；到 Search Console 提交</span></div><div class="ux-tbl__row"><span>驗證標記（index.html）</span><span>中</span><span>Search Console 確認網站是你的</span><span>貼進 head、部署後按「驗證」</span></div></div><p class="ux-note">重要等級：<b>高</b>＝沒做會直接影響收錄或排名；<b>中</b>＝影響點擊、分享或被發現的速度；<b>低</b>＝成本低可以放，效果不保證。</p></div></div></div><div class="remember">這頁記住：index.html、路由 title、robots.txt：三個沒做就別談 SEO。</div></section><section class="slide" data-label="SEO 檔案檢查表（二）：加分"><p class="eyebrow">SEO · 76</p><p class="pagedot">76/80</p><h2 class="headline reveal">SEO 檔案檢查表（二）：加分</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：檔案檢查表</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">必備做完再補這些：讓分享更好看、每頁更清楚、AI 更容易讀。</p><div class="reveal"><div class="ux-tbl ux-tbl--s" style="--cols:3.2fr 1fr 5fr 4fr"><div class="ux-tbl__row ux-tbl__row--head"><span>檔案／路徑</span><span>等級</span><span>用途</span><span>使用方式</span></div><div class="ux-tbl__row"><span>各頁元件 <code>pages/*.ts</code></span><span>中</span><span>每頁自己的 description</span><span><code>inject(Meta).updateTag(…)</code></span></div><div class="ux-tbl__row"><span><code>public/og-image.jpg</code></span><span>中</span><span>LINE、Facebook 分享卡的大圖</span><span>1200×630；og:image 寫完整 https 網址</span></div><div class="ux-tbl__row"><span><code>angular.json</code></span><span>中</span><span>預先渲染：分享預覽與 AI 爬蟲讀得到每頁內容</span><span><code>ng add @angular/ssr</code>，outputMode 改 static</span></div><div class="ux-tbl__row"><span><code>public/llms.txt</code></span><span>低</span><span>給 AI 的網站導覽；Google 搜尋不使用</span><span>標題、一句摘要、重要頁面連結</span></div></div><p class="ux-note">重要等級：<b>高</b>＝沒做會直接影響收錄或排名；<b>中</b>＝影響點擊、分享或被發現的速度；<b>低</b>＝成本低可以放，效果不保證。</p></div></div></div><div class="remember">這頁記住：必備先做完，加分項目依時間挑著做。</div></section><section class="slide" data-label="自己的網站：從哪裡開始做"><p class="eyebrow">SEO · 77</p><p class="pagedot">77/80</p><h2 class="headline reveal">自己的網站：從哪裡開始做</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：套用順序</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">時間有限時，照這個順序做，效果最大。</p><div class="reveal"><div class="ux-tbl ux-tbl--s" style="--cols:1fr 6fr 2fr"><div class="ux-tbl__row ux-tbl__row--head"><span>順序</span><span>做什麼</span><span>花多久</span></div><div class="ux-tbl__row"><span>1</span><span>lang、title、description 寫在 index.html</span><span>10 分鐘</span></div><div class="ux-tbl__row"><span>2</span><span>每頁路由 title、一頁一個 h1、圖片 alt</span><span>20 分鐘</span></div><div class="ux-tbl__row"><span>3</span><span>Open Graph＋分享圖</span><span>30 分鐘</span></div><div class="ux-tbl__row"><span>4</span><span>robots.txt、sitemap.xml、Search Console</span><span>30 分鐘</span></div><div class="ux-tbl__row"><span>5</span><span>首頁「關於」改寫：先給答案、數字、日期</span><span>30 分鐘</span></div><div class="ux-tbl__row"><span>6</span><span>JSON-LD、FAQ（選做）</span><span>30 分鐘</span></div><div class="ux-tbl__row"><span>7</span><span>預先渲染（挑戰）</span><span>1 小時以上</span></div></div><p class="ux-note">做完之後，網站更容易被搜尋、被分享，作品集也更容易被找到。</p></div></div></div><div class="remember">這頁記住：先做前四項：一小時內就能完成。</div></section><section class="slide" data-label="本週用到的工具"><p class="eyebrow">SEO · 78</p><p class="pagedot">78/80</p><h2 class="headline reveal">本週用到的工具</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：工具總表</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">都是免費工具；部署後才能測的，記得先 npm run deploy。</p><div class="reveal"><div class="ux-tbl ux-tbl--s" style="--cols:3fr 3.6fr 4.4fr"><div class="ux-tbl__row ux-tbl__row--head"><span>工具</span><span>用途</span><span>網址</span></div><div class="ux-tbl__row"><span>Lighthouse</span><span>SEO、效能、無障礙分數</span><span>Chrome DevTools 內建</span></div><div class="ux-tbl__row"><span>Google Search Console</span><span>收錄狀況、提交 sitemap</span><span>search.google.com/search-console</span></div><div class="ux-tbl__row"><span>Rich Results Test</span><span>檢查結構化資料</span><span>search.google.com/test/rich-results</span></div><div class="ux-tbl__row"><span>Schema Markup Validator</span><span>schema.org 語法</span><span>validator.schema.org</span></div><div class="ux-tbl__row"><span>Facebook Sharing Debugger</span><span>分享卡預覽、更新快取</span><span>developers.facebook.com/tools/debug</span></div><div class="ux-tbl__row"><span>LINE Page Poker（已停用）</span><span>2025-06 停用；LINE 改換檔名或網址加 ?v=2</span><span>—</span></div><div class="ux-tbl__row"><span>PageSpeed Insights</span><span>實際使用者的 Core Web Vitals</span><span>pagespeed.web.dev</span></div></div></div></div></div><div class="remember">這頁記住：Lighthouse 本機測；其他工具部署後測。</div></section><section class="slide" data-label="今天完成了哪些項目"><p class="eyebrow">SEO · 79</p><p class="pagedot">79/80</p><h2 class="headline reveal">今天完成了哪些項目</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：完成檢查</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">對照這張表，看看期中作品做到哪裡。</p><div class="reveal"><ul class="ux-chk"><li>lang、title、description</li><li>每頁 title 不同</li><li>語意標籤、一頁一個 h1、alt</li><li>robots.txt、sitemap.xml</li><li>Open Graph 與分享圖</li><li>Lighthouse SEO 90 以上</li><li>首頁有「先給答案」的介紹段落</li><li>已 push 並重新部署</li></ul><p class="ux-note">更新網站：<code>git push</code>＋<code>npm run deploy</code>。改了 index.html 的 OG，記得用 Sharing Debugger 重新抓。</p></div></div></div><div class="remember">這頁記住：被找到、被引用，都從今天這幾行開始。</div></section><section class="slide" data-label="今天的重點"><p class="eyebrow">SEO · 80</p><p class="pagedot">80/80</p><h2 class="headline reveal">今天的重點</h2><div class="lesson-tags"><span>課程進度：G｜範例與收尾</span><span>本頁主題：重點複習</span></div><div class="ch5-grid ux-grid no-visual"><div class="ch5-copy"><p class="mini-lead reveal">回頭看今天：被找到、被分享、被引用，各記一句。</p><div class="reveal"><div class="ux-tbl ux-tbl--s" style="--cols:3fr 6fr"><div class="ux-tbl__row ux-tbl__row--head"><span>主題</span><span>記住這一句</span></div><div class="ux-tbl__row"><span>搜尋引擎與 SPA</span><span>爬蟲先看 index.html；SPA 的內容要等 JS 跑完才出現</span></div><div class="ux-tbl__row"><span>頁面 SEO</span><span>lang、title、description，一頁一個 h1，圖片要有 alt</span></div><div class="ux-tbl__row"><span>robots 與 sitemap</span><span>告訴爬蟲哪裡能進、網站有哪些頁</span></div><div class="ux-tbl__row"><span>分享卡與結構化資料</span><span>Open Graph 決定分享卡長相；JSON-LD 讓機器看懂內容</span></div><div class="ux-tbl__row"><span>效能</span><span>Core Web Vitals：載入快、畫面不跳、按了就有反應</span></div><div class="ux-tbl__row"><span>GEO／AEO</span><span>先給答案、具體數字、寫上日期，AI 才願意引用</span></div></div></div></div></div><div class="remember">這頁記住：被找到、被引用，都從今天這幾行開始。</div></section></main></div><a class="deck-backlink" href="../">← 回簡報總覽</a>
+<div class="progress" id="progress"></div><div class="counter" id="counter">1 / 80</div><script>/* ===========================================
+   SLIDE PRESENTATION CONTROLLER（CH5／CH6／CH9 共用）
+   由 make_ch5.py / make_ch6.py / make_ch9.py 讀入後內嵌到產出的 HTML。
+   要改行為請改本檔，不要改產出的簡報 HTML。
+   2026-10-17：移除圖解步驟動畫（逐步揭示／自動播放／下一步／重播／暫停），
+               圖解內容一次全部呈現；「深入說明」Dialog 保留。
+   2026-12-10：講者模式（講師版限定：有 build.py 內嵌的 #deckNotes 才啟用；
+               publish_slides.py 發佈時移除 #deckNotes，網站學生版沒有此功能）。
+               按 P 開講者視窗（同一份 HTML 加 #presenter）：
+               目前頁、下一頁預覽、講稿（build.py 內嵌的 #deckNotes）、計時。
+               兩個視窗用 postMessage 同步換頁，任一邊換頁另一邊跟著換。
+   =========================================== */
+class SlidePresentation{
+  constructor(){
+    this.slides=[...document.querySelectorAll('.slide')];
+    this.total=this.slides.length;
+    this.current=0;
+    this.stage=document.getElementById('deckStage');
+    this.progress=document.getElementById('progress');
+    this.counter=document.getElementById('counter');
+    this.notesEl=document.getElementById('deckNotes');
+    this.presenter=!!this.notesEl&&location.hash==='#presenter';
+    this.peer=this.presenter?window.opener:null;
+    if(this.presenter)this.initPresenter();
+    addEventListener('message',e=>this.onMessage(e));
+    this.scale();
+    addEventListener('resize',()=>this.scale());
+    this.nav();
+    /* 頁碼已由右下角換頁鈕顯示：頁尾內的「NN/總頁」「CHn · NN/總頁」不再重複 */
+    document.querySelectorAll('.footer > span').forEach(s=>{if(/^(CH\d+\s*·\s*)?\d+\/\d+$/.test(s.textContent.trim()))s.classList.add('pg-dup');});
+    this.initDiagrams();
+    this.show(0,true);
+  }
+  /* 固定 16:9：整個 stage 等比縮放並置中，不重排內容 */
+  scale(){
+    this.fit(this.stage,this.stage.parentElement);
+    if(this.nextStage)this.fit(this.nextStage,this.nextStage.parentElement);
+  }
+  fit(stage,box){
+    const w=box.clientWidth,h=box.clientHeight,
+          f=Math.min(w/1920,h/1080),x=(w-1920*f)/2,y=(h-1080*f)/2;
+    stage.style.transform=`translate(${x}px, ${y}px) scale(${f})`;
+  }
+  nav(){
+    document.addEventListener('keydown',e=>{
+      const open=document.querySelector('.diagram-stepper.is-dialog');
+      if(open){e.preventDefault();if(e.key==='Escape')open.classList.remove('is-dialog');return;}
+      if(e.target.closest('input,textarea,[contenteditable=true]'))return;
+      if(e.target.closest('button')&&(e.key===' '||e.key==='Enter'))return;
+      if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();this.show(this.current+1);}
+      if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.show(this.current-1);}
+      if(e.key==='Home')this.show(0);
+      if(e.key==='End')this.show(this.total-1);
+      if((e.key==='p'||e.key==='P')&&this.notesEl&&!this.presenter){e.preventDefault();this.openPresenter();}
+    });
+    /* 觸控滑動（左滑下一頁、右滑上一頁；Dialog 開啟時不換頁） */
+    let sx=0,sy=0;
+    document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+    document.addEventListener('touchend',e=>{
+      if(document.querySelector('.diagram-stepper.is-dialog'))return;
+      const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+      if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))this.show(this.current+(dx<0?1:-1));
+    },{passive:true});
+    /* 右下角換頁鈕（放在舞台內，隨簡報縮放；有頁尾的頁面自動上移避開） */
+    const ico={prev:'M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z',next:'M8.6 5.4 10 4l8 8-8 8-1.4-1.4 6.6-6.6z'};
+    this.navPair=document.createElement('div');this.navPair.className='nav-pair';
+    [['prev','上一頁',-1],['next','下一頁',1]].forEach(([k,label,step])=>{
+      const b=document.createElement('button');
+      b.className='nav-btn';b.type='button';b.setAttribute('aria-label',label);
+      b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ico[k]+'"/></svg>';
+      b.addEventListener('click',e=>{e.currentTarget.blur();this.show(this.current+step);});
+      this.navPair.appendChild(b);
+    });
+    this.navPair.insertBefore(this.counter,this.navPair.lastChild); /* 頁碼夾在兩鈕中間，避免舞台外的計數器蓋住按鈕 */
+    this.stage.appendChild(this.navPair);
+  }
+  show(i,fromPeer){
+    this.current=Math.max(0,Math.min(i,this.total-1));
+    if(!fromPeer&&this.peer&&!this.peer.closed)this.peer.postMessage({deck:'goto',i:this.current},'*');
+    if(this.presenter)this.updatePresenter();
+    this.slides.forEach((s,n)=>{s.classList.toggle('active',n===this.current);s.classList.toggle('visible',n===this.current);});
+    this.progress.style.width=((this.current+1)/this.total*100)+'%';
+    this.counter.textContent=(this.current+1)+' / '+this.total;
+    /* 有頁尾的頁面：換頁鈕移到頁尾右側文字的左邊（頁尾列中段是空的） */
+    if(this.navPair){const f=this.slides[this.current].querySelector('.footer > :last-child:not(.pg-dup)');
+      this.navPair.style.right=f?`calc(var(--pad-outer) + ${f.offsetWidth+32}px)`:'';}
+  }
+  /* ---------- 圖解：內容一次全部呈現（無步驟動畫） ---------- */
+  initDiagrams(){
+    document.querySelectorAll('.diagram-stepper').forEach(d=>{
+      const nodes=[...d.querySelectorAll('.flow-node,.dstep')];
+      nodes.forEach(n=>{n.classList.add('is-on');n.classList.remove('is-current');});
+      d.dataset.step=String(nodes.length);
+      const bind=(sel,fn)=>{const el=d.querySelector(sel);if(el)el.addEventListener('click',e=>{e.currentTarget.blur();fn();});};
+      bind('[data-diagram-action="more"]',()=>d.classList.add('is-dialog'));
+      bind('[data-diagram-action="close"]',()=>this.closeDialog(d));
+      const dlg=d.querySelector('.dgm-dialog');
+      if(dlg)dlg.addEventListener('click',e=>{if(e.target===dlg)this.closeDialog(d);});
+    });
+  }
+  closeDialog(d){ d.classList.remove('is-dialog'); }
+  /* ---------- 講者模式 ---------- */
+  openPresenter(){
+    const w=window.open(location.href.split('#')[0]+'#presenter','deck-presenter','width=1280,height=800');
+    if(w)this.peer=w;
+  }
+  onMessage(e){
+    const m=e.data;if(!m||typeof m!=='object')return;
+    if(m.deck==='goto'&&e.source){this.peer=e.source;this.show(m.i,true);}
+    if(m.deck==='hello'&&e.source){this.peer=e.source;e.source.postMessage({deck:'goto',i:this.current},'*');}
+  }
+  initPresenter(){
+    let notes={};
+    try{notes=JSON.parse(this.notesEl.textContent);}catch(_){}
+    this.notes=notes;
+    document.body.classList.add('is-presenter');
+    document.title='講者模式｜'+document.title;
+    const ui=document.createElement('div');ui.className='pv';
+    ui.innerHTML='<header class="pv-bar"><span class="pv-count"></span><span class="pv-timer" title="點一下重新計時">00:00</span><span class="pv-clock"></span></header>'
+      +'<div class="pv-cur"></div><div class="pv-side"><div class="pv-label">下一頁</div><div class="pv-next"><main class="deck-stage"></main></div>'
+      +'<div class="pv-label">講稿</div><div class="pv-notes"></div></div>';
+    document.body.appendChild(ui);
+    ui.querySelector('.pv-cur').appendChild(this.stage.parentElement);
+    this.nextStage=ui.querySelector('.pv-next .deck-stage');
+    this.pv={count:ui.querySelector('.pv-count'),notes:ui.querySelector('.pv-notes'),timer:ui.querySelector('.pv-timer'),clock:ui.querySelector('.pv-clock')};
+    let t0=Date.now();
+    this.pv.timer.addEventListener('click',()=>{t0=Date.now();});
+    const pad=n=>String(n).padStart(2,'0');
+    const tick=()=>{const s=Math.floor((Date.now()-t0)/1000),d=new Date();
+      this.pv.timer.textContent=(s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60);
+      this.pv.clock.textContent=pad(d.getHours())+':'+pad(d.getMinutes());};
+    tick();setInterval(tick,1000);
+    if(this.peer)this.peer.postMessage({deck:'hello'},'*');
+  }
+  updatePresenter(){
+    if(!this.pv)return;
+    const s=this.slides[this.current],nx=this.slides[this.current+1];
+    this.pv.count.textContent=(this.current+1)+' / '+this.total+'　'+(s.dataset.label||'');
+    this.nextStage.innerHTML='';
+    if(nx){const c=nx.cloneNode(true);c.classList.add('active','visible');this.nextStage.appendChild(c);}
+    else this.nextStage.innerHTML='<div class="pv-end">（最後一頁）</div>';
+    this.pv.notes.innerHTML=this.notes[this.current+1]||'<p class="pv-empty">（本頁無講稿）</p>';
+    this.pv.notes.scrollTop=0;
+  }
+  /* 保留介面：匯出／列印流程會呼叫，現已無計時器 */
+  pauseAll(){}
+}
+const deck=new SlidePresentation();
+window.__deckPauseAll=()=>deck.pauseAll();
+</script></body></html>

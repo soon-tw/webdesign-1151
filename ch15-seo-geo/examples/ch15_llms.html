@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2｜AI 爬蟲設定：robots.txt 與 llms.txt</title><style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4; color: #2a241b; font-size: 15px;
+}
+header { padding: 16px 24px 14px; background: #2f5d50; color: #fff; }
+header h1 { margin: 0 0 4px; font-size: 24px; }
+header .sub { margin: 0; font-size: 14px; opacity: .92; }
+.hd-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.hd-actions button {
+  border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.12);
+  color: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 14px;
+}
+.hd-actions button:hover { background: rgba(255,255,255,.26); }
+
+.steps { padding: 12px 24px 14px; background: #fff; border-bottom: 1px solid #d8d0c5; }
+.steps__hd {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 10px; font-size: 13px; color: #6b6355;
+}
+.steps__hd b { color: #2a241b; }
+.steps__hd .pos { margin-left: auto; font-weight: 700; color: #2f5d50; }
+.steps__nav { display: flex; gap: 6px; }
+.steps__nav button {
+  border: 1px solid #cfc4b5; background: #fff; border-radius: 8px;
+  padding: 4px 10px; cursor: pointer; font-size: 13px;
+}
+.steps__nav button:disabled { opacity: .35; cursor: default; }
+.steps__list {
+  list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0,1fr));
+  gap: 8px; margin: 0; padding: 0;
+}
+.steps__list button {
+  width: 100%; height: 100%; display: flex; gap: 8px; text-align: left;
+  padding: 8px 10px; background: #faf7f0; border: 1px solid #e1d8cc;
+  border-radius: 10px; cursor: pointer; font-size: 13px; line-height: 1.35; color: inherit;
+}
+.steps__list button b {
+  flex: 0 0 20px; height: 20px; border-radius: 50%; background: #e1d8cc;
+  display: grid; place-items: center; font-size: 12px;
+}
+.steps__list button.active { background: #eef5f1; border-color: #2f5d50; }
+.steps__list button.active b { background: #2f5d50; color: #fff; }
+
+.how {
+  margin: 12px 0 0; padding: 10px 14px; background: #eef5f1;
+  border-left: 4px solid #2f5d50; border-radius: 0 10px 10px 0;
+}
+.how__hd { margin: 0 0 4px; font-weight: 700; color: #2f5d50; font-size: 14px; }
+.how__body { margin: 0; line-height: 1.65; }
+.steps__check { margin: 12px 0 0; font-size: 13px; color: #4a4238; line-height: 1.6; }
+.note { margin: 10px 0 0; font-size: 13px; color: #7a6f5e; }
+
+main { display: grid; grid-template-columns: 46% 54%; gap: 14px; padding: 14px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.tabs button {
+  border: 1px solid #d7cdbf; background: #fff; border-radius: 10px 10px 0 0;
+  padding: 7px 14px; cursor: pointer; font-size: 13px; color: #6b6355;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.tabs button.on { background: #2f5d50; border-color: #2f5d50; color: #fff; }
+.pane {
+  border: 1px solid #d7cdbf; border-radius: 0 12px 12px 12px;
+  background: #fff; overflow: hidden;
+}
+.pane pre {
+  margin: 0; padding: 14px; font-size: 13px; line-height: 1.5; white-space: pre-wrap;
+  font-family: "JetBrains Mono", ui-monospace, monospace; max-height: 620px; overflow: auto;
+}
+.pane .fname {
+  font-size: 12px; color: #8a7f6d; padding: 6px 14px; border-bottom: 1px solid #eee6da;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.preview-wrap { display: grid; gap: 8px; align-content: start; }
+iframe {
+  width: 100%; height: 620px; border: 1px solid #d7cdbf; border-radius: 14px; background: #fff;
+}
+.status { font-size: 13px; color: #625a50; }
+
+@media (max-width: 1100px) {
+  main { grid-template-columns: 1fr; }
+  iframe { height: 460px; }
+  .steps__list { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+</style></head><body>
+<header>
+  <h1>B2｜AI 爬蟲設定：robots.txt 與 llms.txt</h1>
+  <p class="sub">檢查點：robots.txt 分開設定 AI 搜尋與 AI 訓練爬蟲；網站有一份簡短的 llms.txt</p>
+  <div class="hd-actions">
+    <button id="copy">複製目前檔案</button>
+    <button id="reload">重新整理預覽</button>
+    <button id="open">開新視窗</button>
+  </div>
+</header>
+<section class="steps">
+  <p class="steps__hd">製作步驟（<b>點任一步</b>可切換檔案與右側畫面）
+    <span class="pos" id="pos">第 1 步／共 6 步</span>
+    <span class="steps__nav"><button id="prev">◀ 上一步</button><button id="next">下一步 ▶</button></span>
+  </p>
+  <ol class="steps__list" id="stepList"><li><button data-step="1"><b>1</b><span>認識 AI 爬蟲</span></button></li><li><button data-step="2"><b>2</b><span>robots.txt 分開設定</span></button></li><li><button data-step="3"><b>3</b><span>llms.txt 是什麼</span></button></li><li><button data-step="4"><b>4</b><span>寫完整的 llms.txt</span></button></li><li><button data-step="5"><b>5</b><span>確認檔案上線</span></button></li><li><button data-step="6"><b>6</b><span>問 AI 看看</span></button></li></ol>
+  <div class="how">
+    <p class="how__hd" id="howTitle"></p>
+    <p class="how__body" id="howBody"></p>
+  </div>
+  <p class="steps__check"><b>做完自己檢查：</b>知道 OAI-SearchBot（搜尋）與 GPTBot（訓練）不同；llms.txt 是提案，不保證被使用。</p>
+  <p class="note"><b>操作方式：</b>左側分頁是本步要新增或修改的檔案（檔名即路徑，Angular 專案的 <code>public/</code> 檔案會原樣複製到網站根目錄）。<code>帳號</code>、<code>midnight-menu</code> 請換成自己的。<br>右側是本步完成後的效果：搜尋結果與分享卡為依本步內容組出的<b>示意</b>；結構化資料是預覽頁<b>實際解析</b>的結果；指令輸出為 2026-11-16 實測。</p>
+</section>
+<main>
+  <section>
+    <div class="tabs" id="tabs"></div>
+    <div class="pane"><div class="fname" id="fname"></div><pre id="code"></pre></div>
+    <div class="status" id="status"></div>
+  </section>
+  <section class="preview-wrap">
+    <iframe id="preview" title="本步效果"></iframe>
+    <div class="status">預覽路徑：<span id="ppath"></span></div>
+  </section>
+</main>
+<script id="data" type="application/json">[{"title": "認識 AI 爬蟲", "desc": "同一家公司有不同用途的爬蟲：訓練、搜尋、使用者即時讀取。", "files": [{"name": "名單（依官方說明整理）", "code": "OpenAI：GPTBot（訓練）、OAI-SearchBot（搜尋）、ChatGPT-User（使用者要求時讀取）\nAnthropic：ClaudeBot（訓練）、Claude-SearchBot（搜尋）、Claude-User\nPerplexity：PerplexityBot\nGoogle：Googlebot（搜尋與 AI Overviews）、Google-Extended（是否用於 Gemini 訓練的控制標記）\n"}], "preview": "ch15_llms/preview/step01.html"}, {"title": "robots.txt 分開設定", "desc": "允許 AI 搜尋、示範不允許訓練。放在網域根目錄才有效。", "files": [{"name": "public/robots.txt", "code": "# 一般搜尋引擎：全部允許\nUser-agent: *\nAllow: /\n\n# AI 搜尋（回答時引用網站）：允許\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\n# AI 訓練用爬蟲：自己決定（這裡示範不允許）\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: ClaudeBot\nDisallow: /\n\nSitemap: https://帳號.github.io/midnight-menu/sitemap.xml\n"}], "preview": "ch15_llms/preview/step02.html"}, {"title": "llms.txt 是什麼", "desc": "2024 年提出的社群提案：用 Markdown 給 AI 一份網站導覽。Google 已表示搜尋不使用它，部分 AI 服務支援。", "files": [{"name": "public/llms.txt", "code": "# 晚班補給站\n\n> 一句話說明網站。\n"}], "preview": "ch15_llms/preview/step03.html"}, {"title": "寫完整的 llms.txt", "desc": "標題、一句話摘要、重要頁面連結、關鍵事實。", "files": [{"name": "public/llms.txt", "code": "# 晚班補給站\n\n> 臺中太平區勤益科大旁的宵夜小吃店（課堂作品，虛構店家）。每天 22:00–02:00 營業，價格 35–120 元。\n\n## 頁面\n- [首頁](https://帳號.github.io/midnight-menu/home)：今晚營業的店與營業時間\n- [菜單](https://帳號.github.io/midnight-menu/menu)：品項、價格、等待時間\n- [關於](https://帳號.github.io/midnight-menu/about)：位置、座位、外帶方式\n\n## 常見問題\n- 營業時間：每天 22:00–02:00\n- 距離：勤益科大側門步行約 3 分鐘\n"}], "preview": "ch15_llms/preview/step04.html"}, {"title": "確認檔案上線", "desc": "部署後直接開網址，看得到文字就對了。", "files": [{"name": "網址", "code": "https://帳號.github.io/midnight-menu/robots.txt\nhttps://帳號.github.io/midnight-menu/llms.txt\nhttps://帳號.github.io/midnight-menu/sitemap.xml\n"}], "preview": "ch15_llms/preview/step05.html"}, {"title": "問 AI 看看", "desc": "部署一段時間後，問 AI 搜尋你的網站；記錄它有沒有引用、引用了哪一段。", "files": [{"name": "測試提示詞", "code": "「勤益科大附近有哪些宵夜？請附來源連結。」\n「晚班補給站幾點營業？」\n\n記錄：有沒有出現你的網址、引用的是哪一段文字\n新網站可能要幾週才會被收錄\n"}], "preview": "ch15_llms/preview/step06.html"}]</script>
+<script>
+const steps = JSON.parse(document.getElementById('data').textContent);
+let cur = 0, tab = 0;
+const $ = s => document.querySelector(s);
+
+function render() {
+  const st = steps[cur];
+  $('#pos').textContent = '第 ' + (cur + 1) + ' 步／共 ' + steps.length + ' 步';
+  $('#howTitle').textContent = st.title;
+  $('#howBody').textContent = st.desc;
+  $('#prev').disabled = cur === 0;
+  $('#next').disabled = cur === steps.length - 1;
+  document.querySelectorAll('#stepList button').forEach((b, i) => b.classList.toggle('active', i === cur));
+
+  if (tab >= st.files.length) tab = 0;
+  $('#tabs').innerHTML = st.files.map((f, i) =>
+    '<button data-tab="' + i + '" class="' + (i === tab ? 'on' : '') + '">' + f.name + '</button>').join('');
+  $('#tabs').querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => { tab = +b.dataset.tab; render(); });
+  });
+  $('#fname').textContent = st.files[tab].name;
+  $('#code').textContent = st.files[tab].code;
+
+  $('#preview').src = st.preview;
+  $('#ppath').textContent = st.preview;
+  $('#status').textContent = '';
+}
+
+document.querySelectorAll('#stepList button').forEach(b => {
+  b.addEventListener('click', () => { cur = +b.dataset.step - 1; tab = 0; render(); });
+});
+$('#prev').addEventListener('click', () => { if (cur > 0) { cur--; tab = 0; render(); } });
+$('#next').addEventListener('click', () => { if (cur < steps.length - 1) { cur++; tab = 0; render(); } });
+$('#reload').addEventListener('click', () => { const f = $('#preview'); f.src = f.src; });
+$('#open').addEventListener('click', () => { window.open(steps[cur].preview, '_blank', 'noopener'); });
+$('#copy').addEventListener('click', async () => {
+  const code = steps[cur].files[tab].code;
+  const name = steps[cur].files[tab].name;
+  // file:// 下沒有 navigator.clipboard，退回 execCommand
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(code);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (!ok) throw new Error('copy failed');
+    }
+    $('#status').textContent = '已複製 ' + name;
+  } catch (e) { $('#status').textContent = '複製失敗，請手動選取程式碼'; }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowLeft' && cur > 0) { cur--; tab = 0; render(); }
+  if (e.key === 'ArrowRight' && cur < steps.length - 1) { cur++; tab = 0; render(); }
+});
+render();
+</script>
+</body></html>

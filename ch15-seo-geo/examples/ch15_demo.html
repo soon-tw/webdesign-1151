@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>課堂示範｜期中 MVP 的 SEO 基本盤</title><style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4; color: #2a241b; font-size: 15px;
+}
+header { padding: 16px 24px 14px; background: #2f5d50; color: #fff; }
+header h1 { margin: 0 0 4px; font-size: 24px; }
+header .sub { margin: 0; font-size: 14px; opacity: .92; }
+.hd-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.hd-actions button {
+  border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.12);
+  color: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 14px;
+}
+.hd-actions button:hover { background: rgba(255,255,255,.26); }
+
+.steps { padding: 12px 24px 14px; background: #fff; border-bottom: 1px solid #d8d0c5; }
+.steps__hd {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 10px; font-size: 13px; color: #6b6355;
+}
+.steps__hd b { color: #2a241b; }
+.steps__hd .pos { margin-left: auto; font-weight: 700; color: #2f5d50; }
+.steps__nav { display: flex; gap: 6px; }
+.steps__nav button {
+  border: 1px solid #cfc4b5; background: #fff; border-radius: 8px;
+  padding: 4px 10px; cursor: pointer; font-size: 13px;
+}
+.steps__nav button:disabled { opacity: .35; cursor: default; }
+.steps__list {
+  list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0,1fr));
+  gap: 8px; margin: 0; padding: 0;
+}
+.steps__list button {
+  width: 100%; height: 100%; display: flex; gap: 8px; text-align: left;
+  padding: 8px 10px; background: #faf7f0; border: 1px solid #e1d8cc;
+  border-radius: 10px; cursor: pointer; font-size: 13px; line-height: 1.35; color: inherit;
+}
+.steps__list button b {
+  flex: 0 0 20px; height: 20px; border-radius: 50%; background: #e1d8cc;
+  display: grid; place-items: center; font-size: 12px;
+}
+.steps__list button.active { background: #eef5f1; border-color: #2f5d50; }
+.steps__list button.active b { background: #2f5d50; color: #fff; }
+
+.how {
+  margin: 12px 0 0; padding: 10px 14px; background: #eef5f1;
+  border-left: 4px solid #2f5d50; border-radius: 0 10px 10px 0;
+}
+.how__hd { margin: 0 0 4px; font-weight: 700; color: #2f5d50; font-size: 14px; }
+.how__body { margin: 0; line-height: 1.65; }
+.steps__check { margin: 12px 0 0; font-size: 13px; color: #4a4238; line-height: 1.6; }
+.note { margin: 10px 0 0; font-size: 13px; color: #7a6f5e; }
+
+main { display: grid; grid-template-columns: 46% 54%; gap: 14px; padding: 14px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.tabs button {
+  border: 1px solid #d7cdbf; background: #fff; border-radius: 10px 10px 0 0;
+  padding: 7px 14px; cursor: pointer; font-size: 13px; color: #6b6355;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.tabs button.on { background: #2f5d50; border-color: #2f5d50; color: #fff; }
+.pane {
+  border: 1px solid #d7cdbf; border-radius: 0 12px 12px 12px;
+  background: #fff; overflow: hidden;
+}
+.pane pre {
+  margin: 0; padding: 14px; font-size: 13px; line-height: 1.5; white-space: pre-wrap;
+  font-family: "JetBrains Mono", ui-monospace, monospace; max-height: 620px; overflow: auto;
+}
+.pane .fname {
+  font-size: 12px; color: #8a7f6d; padding: 6px 14px; border-bottom: 1px solid #eee6da;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.preview-wrap { display: grid; gap: 8px; align-content: start; }
+iframe {
+  width: 100%; height: 620px; border: 1px solid #d7cdbf; border-radius: 14px; background: #fff;
+}
+.status { font-size: 13px; color: #625a50; }
+
+@media (max-width: 1100px) {
+  main { grid-template-columns: 1fr; }
+  iframe { height: 460px; }
+  .steps__list { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+</style></head><body>
+<header>
+  <h1>課堂示範｜期中 MVP 的 SEO 基本盤</h1>
+  <p class="sub">檢查點：Lighthouse 的 SEO 分數到 100；搜尋結果與分享卡都有正確的標題、描述與圖片</p>
+  <div class="hd-actions">
+    <button id="copy">複製目前檔案</button>
+    <button id="reload">重新整理預覽</button>
+    <button id="open">開新視窗</button>
+  </div>
+</header>
+<section class="steps">
+  <p class="steps__hd">製作步驟（<b>點任一步</b>可切換檔案與右側畫面）
+    <span class="pos" id="pos">第 1 步／共 6 步</span>
+    <span class="steps__nav"><button id="prev">◀ 上一步</button><button id="next">下一步 ▶</button></span>
+  </p>
+  <ol class="steps__list" id="stepList"><li><button data-step="1"><b>1</b><span>語言與網站標題</span></button></li><li><button data-step="2"><b>2</b><span>每一頁有自己的 title</span></button></li><li><button data-step="3"><b>3</b><span>語意標籤與標題層級</span></button></li><li><button data-step="4"><b>4</b><span>robots.txt 與 sitemap.xml</span></button></li><li><button data-step="5"><b>5</b><span>分享預覽卡</span></button></li><li><button data-step="6"><b>6</b><span>Lighthouse 驗收</span></button></li></ol>
+  <div class="how">
+    <p class="how__hd" id="howTitle"></p>
+    <p class="how__body" id="howBody"></p>
+  </div>
+  <p class="steps__check"><b>做完自己檢查：</b>lang 是 zh-Hant-TW；每頁 title 不同；有 description、canonical、robots.txt、sitemap.xml、Open Graph。</p>
+  <p class="note"><b>操作方式：</b>左側分頁是本步要新增或修改的檔案（檔名即路徑，Angular 專案的 <code>public/</code> 檔案會原樣複製到網站根目錄）。<code>帳號</code>、<code>midnight-menu</code> 請換成自己的。<br>右側是本步完成後的效果：搜尋結果與分享卡為依本步內容組出的<b>示意</b>；結構化資料是預覽頁<b>實際解析</b>的結果；指令輸出為 2026-11-16 實測。</p>
+</section>
+<main>
+  <section>
+    <div class="tabs" id="tabs"></div>
+    <div class="pane"><div class="fname" id="fname"></div><pre id="code"></pre></div>
+    <div class="status" id="status"></div>
+  </section>
+  <section class="preview-wrap">
+    <iframe id="preview" title="本步效果"></iframe>
+    <div class="status">預覽路徑：<span id="ppath"></span></div>
+  </section>
+</main>
+<script id="data" type="application/json">[{"title": "語言與網站標題", "desc": "src/index.html：lang 改成 zh-Hant-TW，title 寫「網站名｜一句話說明」，加上 description。", "files": [{"name": "src/index.html", "code": "<!doctype html>\n<html lang=\"zh-Hant-TW\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>晚班補給站｜勤益周邊宵夜三頁小站<\/title>\n  <meta name=\"description\" content=\"下課後找宵夜：勤益科大周邊 22:00–02:00 營業的店家、菜單與價格，三秒找到還開著的那一家。\">\n  <base href=\"/\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<\/head>\n<body>\n  <app-root><\/app-root>\n<\/body>\n<\/html>\n"}], "preview": "ch15_demo/preview/step01.html"}, {"title": "每一頁有自己的 title", "desc": "路由加上 title；換頁時瀏覽器分頁的標題跟著變。", "files": [{"name": "src/app/app.routes.ts（節錄）", "code": "export const routes: Routes = [\n  { path: '', redirectTo: 'home', pathMatch: 'full' },\n  // title：換頁時瀏覽器分頁標題跟著變（每頁不同）\n  { path: 'home', component: HomePage, title: '晚班補給站｜勤益周邊宵夜' },\n  { path: 'menu', component: MenuPage, title: '菜單與價格｜晚班補給站' },\n  { path: 'about', component: AboutPage, title: '關於我們｜晚班補給站' },\n];\n"}], "preview": "ch15_demo/preview/step02.html"}, {"title": "語意標籤與標題層級", "desc": "一頁一個 h1；h2、h3 依序往下；圖片寫 alt 與寬高。", "files": [{"name": "src/app/pages/home.ts（template 節錄）", "code": "<header>\n  <nav>…首頁、菜單、關於…<\/nav>\n<\/header>\n<main>\n  <h1>晚班補給站：勤益周邊的宵夜地圖<\/h1>   <!-- 一頁只有一個 h1 -->\n  <section>\n    <h2>今晚還開著的店<\/h2>\n    <article>\n      <h3>阿明炒飯<\/h3>\n      <p>營業到 02:00，步行 3 分鐘。<\/p>\n      <img src=\"images/fried-rice.jpg\" alt=\"阿明炒飯的蛋炒飯，上面撒蔥花\" width=\"600\" height=\"400\">\n    <\/article>\n  <\/section>\n<\/main>\n<footer>資料整理：2026-12-17<\/footer>\n"}], "preview": "ch15_demo/preview/step03.html"}, {"title": "robots.txt 與 sitemap.xml", "desc": "放在 public/：告訴爬蟲可以抓什麼、網站有哪些頁面。", "files": [{"name": "public/robots.txt", "code": "User-agent: *\nAllow: /\n\nSitemap: https://帳號.github.io/midnight-menu/sitemap.xml\n"}, {"name": "public/sitemap.xml", "code": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>https://帳號.github.io/midnight-menu/home<\/loc><lastmod>2026-12-17<\/lastmod><\/url>\n  <url><loc>https://帳號.github.io/midnight-menu/menu<\/loc><lastmod>2026-12-17<\/lastmod><\/url>\n  <url><loc>https://帳號.github.io/midnight-menu/about<\/loc><lastmod>2026-12-17<\/lastmod><\/url>\n<\/urlset>\n"}, {"name": "src/index.html", "code": "<!doctype html>\n<html lang=\"zh-Hant-TW\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>晚班補給站｜勤益周邊宵夜三頁小站<\/title>\n  <meta name=\"description\" content=\"下課後找宵夜：勤益科大周邊 22:00–02:00 營業的店家、菜單與價格，三秒找到還開著的那一家。\">\n  <base href=\"/\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <link rel=\"canonical\" href=\"https://帳號.github.io/midnight-menu/\">\n<\/head>\n<body>\n  <app-root><\/app-root>\n<\/body>\n<\/html>\n"}], "preview": "ch15_demo/preview/step04.html"}, {"title": "分享預覽卡", "desc": "加 Open Graph：貼到 LINE、Facebook 時出現的標題、說明與大圖。", "files": [{"name": "src/index.html", "code": "<!doctype html>\n<html lang=\"zh-Hant-TW\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>晚班補給站｜勤益周邊宵夜三頁小站<\/title>\n  <meta name=\"description\" content=\"下課後找宵夜：勤益科大周邊 22:00–02:00 營業的店家、菜單與價格，三秒找到還開著的那一家。\">\n  <base href=\"/\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <link rel=\"canonical\" href=\"https://帳號.github.io/midnight-menu/\">\n\n  <!-- 分享預覽卡（LINE、Facebook） -->\n  <meta property=\"og:type\" content=\"website\">\n  <meta property=\"og:title\" content=\"晚班補給站｜勤益周邊宵夜\">\n  <meta property=\"og:description\" content=\"下課後三秒找到還開著的宵夜。\">\n  <meta property=\"og:image\" content=\"https://帳號.github.io/midnight-menu/og.png\">\n  <meta property=\"og:url\" content=\"https://帳號.github.io/midnight-menu/\">\n<\/head>\n<body>\n  <app-root><\/app-root>\n<\/body>\n<\/html>\n"}], "preview": "ch15_demo/preview/step05.html"}, {"title": "Lighthouse 驗收", "desc": "Chrome DevTools → Lighthouse → 勾 SEO → Analyze。修改前 82 分，補完 100 分（實測）。", "files": [{"name": "操作", "code": "ng build\nnpx serve -s dist/midnight-menu/browser\n\nChrome 開啟網址 → F12 → Lighthouse\n勾選 Performance、Accessibility、Best Practices、SEO\n→ Analyze page load\n"}], "preview": "ch15_demo/preview/step06.html"}]</script>
+<script>
+const steps = JSON.parse(document.getElementById('data').textContent);
+let cur = 0, tab = 0;
+const $ = s => document.querySelector(s);
+
+function render() {
+  const st = steps[cur];
+  $('#pos').textContent = '第 ' + (cur + 1) + ' 步／共 ' + steps.length + ' 步';
+  $('#howTitle').textContent = st.title;
+  $('#howBody').textContent = st.desc;
+  $('#prev').disabled = cur === 0;
+  $('#next').disabled = cur === steps.length - 1;
+  document.querySelectorAll('#stepList button').forEach((b, i) => b.classList.toggle('active', i === cur));
+
+  if (tab >= st.files.length) tab = 0;
+  $('#tabs').innerHTML = st.files.map((f, i) =>
+    '<button data-tab="' + i + '" class="' + (i === tab ? 'on' : '') + '">' + f.name + '</button>').join('');
+  $('#tabs').querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => { tab = +b.dataset.tab; render(); });
+  });
+  $('#fname').textContent = st.files[tab].name;
+  $('#code').textContent = st.files[tab].code;
+
+  $('#preview').src = st.preview;
+  $('#ppath').textContent = st.preview;
+  $('#status').textContent = '';
+}
+
+document.querySelectorAll('#stepList button').forEach(b => {
+  b.addEventListener('click', () => { cur = +b.dataset.step - 1; tab = 0; render(); });
+});
+$('#prev').addEventListener('click', () => { if (cur > 0) { cur--; tab = 0; render(); } });
+$('#next').addEventListener('click', () => { if (cur < steps.length - 1) { cur++; tab = 0; render(); } });
+$('#reload').addEventListener('click', () => { const f = $('#preview'); f.src = f.src; });
+$('#open').addEventListener('click', () => { window.open(steps[cur].preview, '_blank', 'noopener'); });
+$('#copy').addEventListener('click', async () => {
+  const code = steps[cur].files[tab].code;
+  const name = steps[cur].files[tab].name;
+  // file:// 下沒有 navigator.clipboard，退回 execCommand
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(code);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (!ok) throw new Error('copy failed');
+    }
+    $('#status').textContent = '已複製 ' + name;
+  } catch (e) { $('#status').textContent = '複製失敗，請手動選取程式碼'; }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowLeft' && cur > 0) { cur--; tab = 0; render(); }
+  if (e.key === 'ArrowRight' && cur < steps.length - 1) { cur++; tab = 0; render(); }
+});
+render();
+</script>
+</body></html>

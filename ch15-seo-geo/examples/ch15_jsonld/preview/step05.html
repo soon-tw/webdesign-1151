@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>j5</title><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "晚班補給站",
+  "url": "https://帳號.github.io/midnight-menu/",
+  "servesCuisine": [
+    "台式小吃",
+    "麵食"
+  ],
+  "priceRange": "NT$35–120",
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "opens": "22:00",
+      "closes": "02:00"
+    }
+  ],
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "臺中市太平區",
+    "addressCountry": "TW"
+  },
+  "hasMenu": "https://帳號.github.io/midnight-menu/menu"
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const out = document.getElementById('out');
+  const blocks = document.querySelectorAll('script[type="application/ld+json"]');
+  if (!blocks.length) { out.innerHTML = '<p>這個頁面沒有 JSON-LD。</p>'; return; }
+  blocks.forEach((b) => {
+    try {
+      const d = JSON.parse(b.textContent);
+      const rows = Object.entries(d).filter(([k]) => k !== '@context')
+        .map(([k, v]) => '<tr><th>' + k + '</th><td>' + (typeof v === 'object' ? JSON.stringify(v) : v) + '</td></tr>').join('');
+      out.innerHTML += '<table>' + rows + '</table><br>';
+    } catch (e) {
+      out.innerHTML += '<p style="color:#b5453a">JSON 格式錯誤：' + e.message + '（搜尋引擎會整段忽略）</p>';
+    }
+  });
+});
+</script><style>*{box-sizing:border-box}body{margin:0;padding:22px;font:16px/1.6 "PingFang TC","Microsoft JhengHei",sans-serif;background:#f4efe4;color:#2a241b}
+h2{margin:0 0 12px;font-size:19px}.tag{display:inline-block;font-size:12px;background:#fff3cf;border-radius:6px;padding:1px 8px;margin-left:6px;font-weight:400}
+.serp{background:#fff;border-radius:12px;padding:16px 18px;margin:0 0 14px;font-family:Arial,"PingFang TC",sans-serif}
+.serp .u{font-size:13px;color:#4d5156}.serp .t{font-size:20px;color:#1a0dab;margin:2px 0}.serp .d{font-size:14px;color:#4d5156}
+.og{width:360px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #ddd;margin:0 0 14px}
+.og .img{height:188px;background:linear-gradient(135deg,#2f5d50,#6e9a8a);color:#fff;display:grid;place-content:center;font-size:26px;font-weight:700;text-align:center}
+.og .img.none{background:#ddd;color:#888;font-size:15px;font-weight:400}
+.og .b{padding:10px 12px}.og .b b{display:block;font-size:15px}.og .b span{font-size:13px;color:#666}.og .b small{font-size:12px;color:#999}
+.term{background:#1f1d1a;color:#e9e3d6;border-radius:12px;padding:14px 16px;font:13px/1.55 Menlo,Consolas,monospace;white-space:pre-wrap;margin:0 0 14px}
+.card{background:#fff;border:1.5px solid #ddd3c5;border-radius:12px;padding:12px 16px;margin:0 0 12px}.card b{display:block}
+table{border-collapse:collapse;background:#fff;border-radius:12px;width:100%}td,th{border-bottom:1px solid #eee;padding:7px 10px;text-align:left;font-size:14px;vertical-align:top}th{color:#6b6355;width:34%}td{word-break:break-all}
+img.full{width:100%;border-radius:10px;display:block;margin:0 0 12px}ul{margin:0;padding-left:20px}</style></head><body><h2>本步效果<span class="tag">實際解析</span></h2><p style="font-size:14px">預覽頁讀取自己 head 裡的 JSON-LD 並解析，下面就是搜尋引擎會讀到的欄位：</p><div id="out"></div></body></html>

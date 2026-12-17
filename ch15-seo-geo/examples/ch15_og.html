@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A1｜分享預覽卡（Open Graph）</title><style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: #f4efe4; color: #2a241b; font-size: 15px;
+}
+header { padding: 16px 24px 14px; background: #2f5d50; color: #fff; }
+header h1 { margin: 0 0 4px; font-size: 24px; }
+header .sub { margin: 0; font-size: 14px; opacity: .92; }
+.hd-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.hd-actions button {
+  border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.12);
+  color: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 14px;
+}
+.hd-actions button:hover { background: rgba(255,255,255,.26); }
+
+.steps { padding: 12px 24px 14px; background: #fff; border-bottom: 1px solid #d8d0c5; }
+.steps__hd {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 10px; font-size: 13px; color: #6b6355;
+}
+.steps__hd b { color: #2a241b; }
+.steps__hd .pos { margin-left: auto; font-weight: 700; color: #2f5d50; }
+.steps__nav { display: flex; gap: 6px; }
+.steps__nav button {
+  border: 1px solid #cfc4b5; background: #fff; border-radius: 8px;
+  padding: 4px 10px; cursor: pointer; font-size: 13px;
+}
+.steps__nav button:disabled { opacity: .35; cursor: default; }
+.steps__list {
+  list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0,1fr));
+  gap: 8px; margin: 0; padding: 0;
+}
+.steps__list button {
+  width: 100%; height: 100%; display: flex; gap: 8px; text-align: left;
+  padding: 8px 10px; background: #faf7f0; border: 1px solid #e1d8cc;
+  border-radius: 10px; cursor: pointer; font-size: 13px; line-height: 1.35; color: inherit;
+}
+.steps__list button b {
+  flex: 0 0 20px; height: 20px; border-radius: 50%; background: #e1d8cc;
+  display: grid; place-items: center; font-size: 12px;
+}
+.steps__list button.active { background: #eef5f1; border-color: #2f5d50; }
+.steps__list button.active b { background: #2f5d50; color: #fff; }
+
+.how {
+  margin: 12px 0 0; padding: 10px 14px; background: #eef5f1;
+  border-left: 4px solid #2f5d50; border-radius: 0 10px 10px 0;
+}
+.how__hd { margin: 0 0 4px; font-weight: 700; color: #2f5d50; font-size: 14px; }
+.how__body { margin: 0; line-height: 1.65; }
+.steps__check { margin: 12px 0 0; font-size: 13px; color: #4a4238; line-height: 1.6; }
+.note { margin: 10px 0 0; font-size: 13px; color: #7a6f5e; }
+
+main { display: grid; grid-template-columns: 46% 54%; gap: 14px; padding: 14px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.tabs button {
+  border: 1px solid #d7cdbf; background: #fff; border-radius: 10px 10px 0 0;
+  padding: 7px 14px; cursor: pointer; font-size: 13px; color: #6b6355;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.tabs button.on { background: #2f5d50; border-color: #2f5d50; color: #fff; }
+.pane {
+  border: 1px solid #d7cdbf; border-radius: 0 12px 12px 12px;
+  background: #fff; overflow: hidden;
+}
+.pane pre {
+  margin: 0; padding: 14px; font-size: 13px; line-height: 1.5; white-space: pre-wrap;
+  font-family: "JetBrains Mono", ui-monospace, monospace; max-height: 620px; overflow: auto;
+}
+.pane .fname {
+  font-size: 12px; color: #8a7f6d; padding: 6px 14px; border-bottom: 1px solid #eee6da;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.preview-wrap { display: grid; gap: 8px; align-content: start; }
+iframe {
+  width: 100%; height: 620px; border: 1px solid #d7cdbf; border-radius: 14px; background: #fff;
+}
+.status { font-size: 13px; color: #625a50; }
+
+@media (max-width: 1100px) {
+  main { grid-template-columns: 1fr; }
+  iframe { height: 460px; }
+  .steps__list { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+</style></head><body>
+<header>
+  <h1>A1｜分享預覽卡（Open Graph）</h1>
+  <p class="sub">檢查點：把網址貼到 LINE 或 Facebook，出現自己設計的大圖、標題與說明</p>
+  <div class="hd-actions">
+    <button id="copy">複製目前檔案</button>
+    <button id="reload">重新整理預覽</button>
+    <button id="open">開新視窗</button>
+  </div>
+</header>
+<section class="steps">
+  <p class="steps__hd">製作步驟（<b>點任一步</b>可切換檔案與右側畫面）
+    <span class="pos" id="pos">第 1 步／共 6 步</span>
+    <span class="steps__nav"><button id="prev">◀ 上一步</button><button id="next">下一步 ▶</button></span>
+  </p>
+  <ol class="steps__list" id="stepList"><li><button data-step="1"><b>1</b><span>沒有 OG 的樣子</span></button></li><li><button data-step="2"><b>2</b><span>og:title 與 og:description</span></button></li><li><button data-step="3"><b>3</b><span>做一張 1200×630 的分享圖</span></button></li><li><button data-step="4"><b>4</b><span>og:image、og:url、og:type</span></button></li><li><button data-step="5"><b>5</b><span>X（Twitter）卡片</span></button></li><li><button data-step="6"><b>6</b><span>部署後測試與更新快取</span></button></li></ol>
+  <div class="how">
+    <p class="how__hd" id="howTitle"></p>
+    <p class="how__body" id="howBody"></p>
+  </div>
+  <p class="steps__check"><b>做完自己檢查：</b>og:image 是完整 https 網址、1200×630；og 標籤寫在 index.html（靜態 HTML）裡。</p>
+  <p class="note"><b>操作方式：</b>左側分頁是本步要新增或修改的檔案（檔名即路徑，Angular 專案的 <code>public/</code> 檔案會原樣複製到網站根目錄）。<code>帳號</code>、<code>midnight-menu</code> 請換成自己的。<br>右側是本步完成後的效果：搜尋結果與分享卡為依本步內容組出的<b>示意</b>；結構化資料是預覽頁<b>實際解析</b>的結果；指令輸出為 2026-11-16 實測。</p>
+</section>
+<main>
+  <section>
+    <div class="tabs" id="tabs"></div>
+    <div class="pane"><div class="fname" id="fname"></div><pre id="code"></pre></div>
+    <div class="status" id="status"></div>
+  </section>
+  <section class="preview-wrap">
+    <iframe id="preview" title="本步效果"></iframe>
+    <div class="status">預覽路徑：<span id="ppath"></span></div>
+  </section>
+</main>
+<script id="data" type="application/json">[{"title": "沒有 OG 的樣子", "desc": "沒有 Open Graph 時，分享出去只有網址，或抓到不相干的圖。", "files": [{"name": "src/index.html（head 節錄）", "code": "<title>晚班補給站｜勤益周邊宵夜三頁小站<\/title>\n<meta name=\"description\" content=\"下課後找宵夜：勤益科大周邊 22:00–02:00 營業的店家、菜單與價格，三秒找到還開著的那一家。\">\n"}], "preview": "ch15_og/preview/step01.html"}, {"title": "og:title 與 og:description", "desc": "分享卡上的標題與說明，可以和搜尋結果的寫法不同：更短、更口語。", "files": [{"name": "src/index.html（新增）", "code": "<meta property=\"og:title\" content=\"晚班補給站｜勤益周邊宵夜\">\n<meta property=\"og:description\" content=\"下課後三秒找到還開著的宵夜。\">\n"}], "preview": "ch15_og/preview/step02.html"}, {"title": "做一張 1200×630 的分享圖", "desc": "放在 public/og.png；文字放中間、夠大，手機上縮小也看得懂。", "files": [{"name": "規格", "code": "尺寸：1200 × 630 像素（比例約 1.91：1）\n格式：PNG 或 JPG，檔案 1 MB 以內\n位置：public/og.png → 網址 …/midnight-menu/og.png\n內容：網站名稱＋一句話；不要塞太多字\n工具：Figma、Canva，或請 AI 產生後自己調整\n"}], "preview": "ch15_og/preview/step03.html"}, {"title": "og:image、og:url、og:type", "desc": "og:image 必須是完整的 https 網址，不能寫相對路徑。", "files": [{"name": "src/index.html（新增）", "code": "<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:url\" content=\"https://帳號.github.io/midnight-menu/\">\n<meta property=\"og:image\" content=\"https://帳號.github.io/midnight-menu/og.png\">\n<meta property=\"og:image:width\" content=\"1200\">\n<meta property=\"og:image:height\" content=\"630\">\n"}], "preview": "ch15_og/preview/step04.html"}, {"title": "X（Twitter）卡片", "desc": "X 讀自己的 twitter: 標籤；沒有時會退回讀 og。", "files": [{"name": "src/index.html（新增）", "code": "<meta name=\"twitter:card\" content=\"summary_large_image\">\n"}], "preview": "ch15_og/preview/step05.html"}, {"title": "部署後測試與更新快取", "desc": "平台會快取分享卡；Facebook 用官方工具重新抓，LINE 換檔名或加參數。", "files": [{"name": "工具", "code": "Facebook：Sharing Debugger（developers.facebook.com/tools/debug）\n  → 貼網址 → Scrape Again\nLINE：Page Poker 已於 2025-06 停用\n  → og:image 換新檔名（例 og-v2.png）\n  → 或分享時網址加 ?v=2，LINE 當成新網址重抓\n  → 不改的話約 24 小時內自動更新\n通用：opengraph.xyz 等預覽網站\n"}], "preview": "ch15_og/preview/step06.html"}]</script>
+<script>
+const steps = JSON.parse(document.getElementById('data').textContent);
+let cur = 0, tab = 0;
+const $ = s => document.querySelector(s);
+
+function render() {
+  const st = steps[cur];
+  $('#pos').textContent = '第 ' + (cur + 1) + ' 步／共 ' + steps.length + ' 步';
+  $('#howTitle').textContent = st.title;
+  $('#howBody').textContent = st.desc;
+  $('#prev').disabled = cur === 0;
+  $('#next').disabled = cur === steps.length - 1;
+  document.querySelectorAll('#stepList button').forEach((b, i) => b.classList.toggle('active', i === cur));
+
+  if (tab >= st.files.length) tab = 0;
+  $('#tabs').innerHTML = st.files.map((f, i) =>
+    '<button data-tab="' + i + '" class="' + (i === tab ? 'on' : '') + '">' + f.name + '</button>').join('');
+  $('#tabs').querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => { tab = +b.dataset.tab; render(); });
+  });
+  $('#fname').textContent = st.files[tab].name;
+  $('#code').textContent = st.files[tab].code;
+
+  $('#preview').src = st.preview;
+  $('#ppath').textContent = st.preview;
+  $('#status').textContent = '';
+}
+
+document.querySelectorAll('#stepList button').forEach(b => {
+  b.addEventListener('click', () => { cur = +b.dataset.step - 1; tab = 0; render(); });
+});
+$('#prev').addEventListener('click', () => { if (cur > 0) { cur--; tab = 0; render(); } });
+$('#next').addEventListener('click', () => { if (cur < steps.length - 1) { cur++; tab = 0; render(); } });
+$('#reload').addEventListener('click', () => { const f = $('#preview'); f.src = f.src; });
+$('#open').addEventListener('click', () => { window.open(steps[cur].preview, '_blank', 'noopener'); });
+$('#copy').addEventListener('click', async () => {
+  const code = steps[cur].files[tab].code;
+  const name = steps[cur].files[tab].name;
+  // file:// 下沒有 navigator.clipboard，退回 execCommand
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(code);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (!ok) throw new Error('copy failed');
+    }
+    $('#status').textContent = '已複製 ' + name;
+  } catch (e) { $('#status').textContent = '複製失敗，請手動選取程式碼'; }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowLeft' && cur > 0) { cur--; tab = 0; render(); }
+  if (e.key === 'ArrowRight' && cur < steps.length - 1) { cur++; tab = 0; render(); }
+});
+render();
+</script>
+</body></html>
